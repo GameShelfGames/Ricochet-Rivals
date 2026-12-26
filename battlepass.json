@@ -1,0 +1,115 @@
+{
+ "rewards": {
+  "3": {
+   "gold": 50
+  },
+  "5": {
+   "emote": "GG!"
+  },
+  "8": {
+   "gold": 50
+  },
+  "10": {
+   "gold": 100
+  },
+  "15": {
+   "emote": "Nice shot"
+  },
+  "18": {
+   "gold": 50
+  },
+  "20": {
+   "gold": 100
+  },
+  "25": {
+   "skin": {
+    "name": "Pumpkin Menace",
+    "color": "#ff9a1f",
+    "color2": "#8a3200",
+    "shape": "pumpkin",
+    "eyes": "#fff36b",
+    "particles": "sparkle",
+    "reactive": true
+   }
+  },
+  "28": {
+   "gold": 50
+  },
+  "30": {
+   "gold": 100
+  },
+  "35": {
+   "emote": "Too easy"
+  },
+  "40": {
+   "gold": 150
+  },
+  "45": {
+   "emote": "Oops"
+  },
+  "48": {
+   "gold": 50
+  },
+  "50": {
+   "skin": {
+    "name": "Mecha Unit",
+    "color": "#9fd8ff",
+    "color2": "#2b4a6b",
+    "shape": "robot",
+    "eyes": "#ff3d5a",
+    "particles": "bubbles",
+    "reactive": true
+   }
+  },
+  "55": {
+   "gold": 100
+  },
+  "60": {
+   "emote": "LOL"
+  },
+  "65": {
+   "gold": 150
+  },
+  "70": {
+   "emote": "Come at me"
+  },
+  "75": {
+   "skin": {
+    "name": "Ember Dragon",
+    "color": "#ff4a3d",
+    "color2": "#4a0710",
+    "shape": "dragon",
+    "eyes": "#ffe14d",
+    "particles": "feathers",
+    "reactive": true
+   }
+  },
+  "80": {
+   "gold": 200
+  },
+  "85": {
+   "emote": "Bye bye"
+  },
+  "90": {
+   "gold": 200
+  },
+  "95": {
+   "emote": "GOAT"
+  },
+  "98": {
+   "gold": 100
+  },
+  "100": {
+   "skin": {
+    "name": "Galaxy Overlord",
+    "color": "#7a4dff",
+    "color2": "#05021a",
+    "shape": "galaxy",
+    "eyes": "#ffffff",
+    "particles": "rainbow",
+    "reactive": true,
+    "hat": "crown"
+   }
+  }
+ }
+}
