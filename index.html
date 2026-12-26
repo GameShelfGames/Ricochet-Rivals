@@ -46,21 +46,21 @@ const col={Easy:'#59e36a',Normal:'#33f0ff',Hard:'#ff9b3d',Nightmare:'#ff4a6a'};
 ui.innerHTML=`<h1>RICOCHET RIVALS</h1><div>${ok?levels.length+' arenas, '+cards.length+' powerups':'Could not load the game files. Check that the levels and powerups folders are next to index.html, then refresh.'} ${msg}</div>
 <div class="rec"><div><b>${rec.win}</b>match wins</div><div><b>${rec.loss}</b>losses</div><div><b>${rec.streak}</b>win streak</div><div><b>${rec.best}</b>best streak</div><div><b>${rec.rounds}</b>rounds won</div></div>
 <div class="r">${Object.keys(DIFF).map(d=>`<button data-d="${d}" class="${d==diff?'on':''}" style="--c:${col[d]}">${d}<br><small>${rec.by[d]?.win||0} W / ${rec.by[d]?.loss||0} L</small></button>`).join('')}</div>
-<div class="r">${ok?'<button id="go">FIGHT</button>':''}<button id="shop">Shop: ${rec.gold} gold</button></div>
-<small>A/D move, W or Space jump, mouse aim and shoot, right click or Shift block, R reload, Esc menu. First to 5 wins. Version 10</small>`;
+<div class="r">${ok?'<button id="go">FIGHT</button>':''}<button id="locker">Locker</button><button id="shop">Shop: ${rec.gold} gold</button></div>
+<small>A/D move, W or Space jump, mouse aim and shoot, right click or Shift block, R reload, Esc menu. First to 5 wins. Version 11</small>`;
 ui.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{diff=b.dataset.d;menu(msg)});
-ui.querySelector('#shop').onclick=()=>shop();if(ok)ui.querySelector('#go').onclick=()=>{pl=[wear(fighter('You','#2fe6ff','#1668c9',0),skins.find(k=>k.name==rec.skin&&(!k.og||rec.og))),fighter(diff+' bot','#ff5c7a','#8e1b55',1)];round()}}
+ui.querySelector('#shop').onclick=()=>shop();ui.querySelector('#locker').onclick=()=>shop('',true);if(ok)ui.querySelector('#go').onclick=()=>{pl=[wear(fighter('You','#2fe6ff','#1668c9',0),skins.find(k=>k.name==rec.skin&&(!k.og||rec.og))),fighter(diff+' bot','#ff5c7a','#8e1b55',1)];round()}}
 const ok3=c=>CSS.supports('color',c);
 function wear(p,k){if(!k)return p;if(ok3(k.color))p.c1=k.color;if(ok3(k.color2))p.c2=k.color2;p.hat=k.hat;p.eyes=ok3(k.eyes)?k.eyes:null;p.rainbow=k.rainbow;p.shape=k.shape;p.particles=k.particles;p.reactive=k.reactive;p.num=k.og?rec.og:0;if(p.num&&p.name)p.name+=' #'+p.num+'/10';return p}
 const demo=k=>wear({x:0,y:0,vx:0,vy:0,c1:'#2fe6ff',c2:'#1668c9',bot:0,demo:1,gr:1,walk:0,flash:0,bl:0,s:BASE,aim:0},k);
-function shop(msg=''){state='shop';previews=[];ui.className='';ui.style.display='flex';
-ui.innerHTML=`<h2>Skin shop: ${rec.gold} gold</h2><div>${msg||'Win matches to earn gold. '+Object.entries(PAY).map(([d,v])=>d+' '+v).join(', ')+'.'}</div><div class="shop"></div><button id="back">Back to menu</button>`;
+function shop(msg='',own=false){state='shop';previews=[];ui.className='';ui.style.display='flex';
+ui.innerHTML=`<h2>${own?'Your locker':'Skin shop: '+rec.gold+' gold'}</h2><div>${msg||own&&'Click a skin to equip it.'||'Win matches to earn gold. '+Object.entries(PAY).map(([d,v])=>d+' '+v).join(', ')+'.'}</div><div class="shop"></div><button id="back">Back to menu</button>`;
 ui.querySelector('#back').onclick=()=>menu();
-[{name:'Classic',price:0},...skins.filter(k=>!k.og||rec.og).sort((a,b)=>(a.price||0)-(b.price||0))].forEach(k=>{const id=k.price||k.og?k.name:'',has=!id||rec.own.includes(id),b=document.createElement('button'),c=document.createElement('canvas');c.width=220;c.height=200;
+[{name:'Classic',price:0},...skins.filter(k=>!k.og||rec.og).sort((a,b)=>(a.price||0)-(b.price||0))].filter(k=>!own||!(k.price||k.og)||rec.own.includes(k.name)).forEach(k=>{const id=k.price||k.og?k.name:'',has=!id||rec.own.includes(id),b=document.createElement('button'),c=document.createElement('canvas');c.width=220;c.height=200;
 previews.push([c,demo(k)]);
 const label=document.createElement('div');label.textContent=k.name+(k.og?' '+rec.og+'/10':'')+': '+(rec.skin==id?'equipped':has?'equip':k.price+' gold')+(k.reactive?' (reactive)':'');
 b.append(c,label);b.disabled=!has&&rec.gold<k.price;
-b.onclick=()=>{if(!has){if(!confirm('Buy '+k.name+' for '+k.price+' gold?'))return;rec.gold-=k.price;rec.own.push(id)}rec.skin=id;save();shop()};ui.querySelector('.shop').append(b)})}
+b.onclick=()=>{if(!has){if(!confirm('Buy '+k.name+' for '+k.price+' gold?'))return;rec.gold-=k.price;rec.own.push(id)}rec.skin=id;save();shop('',own)};ui.querySelector('.shop').append(b)})}
 let previews=[];
 function paint(){for(const[c,p]of previews){const main=g,u=t%2;g=c.getContext('2d');g.clearRect(0,0,220,200);g.save();g.translate(100,125);g.scale(2,2);p.shot=p.reactive&&u<.14?.14-u:0;p.flash=p.reactive&&u>1.7?.1:0;p.gr=t%4<2;model(p);g.restore();g=main}}
 function fighter(name,c1,c2,bot){return{name,c1,c2,bot,s:{...BASE},wins:0,owned:[]}}
