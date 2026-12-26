@@ -4,5 +4,8 @@
  "color": "#ffd93d",
  "color2": "#9a5b00",
  "hat": "crown",
- "eyes": "#ffffff"
+ "eyes": "#ffffff",
+ "shape": "knight",
+ "particles": "sparkle",
+ "reactive": true
 }

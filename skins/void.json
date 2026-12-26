@@ -4,5 +4,8 @@
  "color": "#6a35c9",
  "color2": "#07020f",
  "hat": "horns",
- "eyes": "#ff2d55"
+ "eyes": "#ff2d55",
+ "shape": "ghost",
+ "particles": "void",
+ "reactive": true
 }
