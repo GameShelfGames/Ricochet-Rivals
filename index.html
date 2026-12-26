@@ -17,17 +17,18 @@ const DIFF={Easy:{err:.3,react:.6,delay:.7,block:.08,lead:0},Normal:{err:.15,rea
 let levels=[],cards=[],diff='Normal',state='menu',L,pl=[],bul=[],fx=[],amb=[],shake=0,t=0,slow=0,keys={},mouse={x:900,y:300,d:false},ac;
 const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function beep(f,d,type='square',v=.05){ac??=new AudioContext();const o=ac.createOscillator(),n=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f/4,ac.currentTime+d);n.gain.setValueAtTime(v,ac.currentTime);n.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(n).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+onerror=(m,src,line)=>{let e=document.getElementById('err');if(!e){e=document.body.appendChild(document.createElement('pre'));e.id='err';e.style.cssText='position:fixed;left:8px;bottom:8px;color:#ff8080;background:#000;padding:8px'}e.textContent='Game error, line '+line+': '+m};
 /* data loading */
 async function list(dir){try{const s=await(await fetch(dir+'/')).text();const f=[...s.matchAll(/href="([^"?#]+\.json)"/gi)].map(m=>m[1].split('/').pop()).filter(n=>n!='index.json');if(f.length)return f}catch(e){}return(await fetch(dir+'/index.json')).json()}
 async function load(dir){const out=[];for(const f of await list(dir)){try{const r=await fetch(dir+'/'+f);if(r.ok)out.push(await r.json())}catch(e){console.warn('Skipped '+f,e)}}return out}
 async function pick(files){const l=[],c=[],bad=[];for(const f of files){const p=f.webkitRelativePath;if(!p.endsWith('.json')||f.name=='index.json')continue;const to=p.includes('/levels/')?l:p.includes('/powerups/')?c:null;if(to)try{to.push(JSON.parse(await f.text()))}catch(e){bad.push(f.name)}}levels=l;cards=c;menu(bad.length?'Broken JSON: '+bad.join(', '):'')}
 function menu(msg=''){state='menu';const ok=levels.length&&cards.length;ui.style.display='flex';
-ui.innerHTML=`<h1>RICOCHET RIVALS</h1><div>${ok?levels.length+' levels and '+cards.length+' powerups loaded':'Choose the game folder to load levels and powerups.'} ${msg}</div>
+ui.innerHTML=`<h1>RICOCHET RIVALS</h1><small>Version 3</small><div>${ok?levels.length+' levels and '+cards.length+' powerups loaded':'Choose the game folder to load levels and powerups.'} ${msg}</div>
 <div class="r">${Object.keys(DIFF).map(d=>`<button data-d="${d}" style="--c:${d==diff?'#ffd93d':'#555'}">${d}</button>`).join('')}</div>
-<div class="r">${ok?'<button id="go">Fight</button>':''}<label>Choose game folder<input id="f" type="file" webkitdirectory hidden></label></div>
+<div class="r">${ok?'<button id="go">Fight</button>':''}${ok?'':'<label>Choose game folder<input id="f" type="file" webkitdirectory hidden></label>'}</div>
 <small>A/D move, W or Space jump, mouse aim and shoot, right click or Shift block, R reload, Esc menu. First to 5 wins.</small>`;
 ui.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{diff=b.dataset.d;menu(msg)});
-ui.querySelector('#f').onchange=e=>pick(e.target.files);if(ok)ui.querySelector('#go').onclick=()=>{pl=[fighter('You','#2fe6ff','#1668c9',0),fighter(diff+' bot','#ff5c7a','#8e1b55',1)];round()}}
+if(!ok)ui.querySelector('#f').onchange=e=>pick(e.target.files);if(ok)ui.querySelector('#go').onclick=()=>{pl=[fighter('You','#2fe6ff','#1668c9',0),fighter(diff+' bot','#ff5c7a','#8e1b55',1)];round()}}
 function fighter(name,c1,c2,bot){return{name,c1,c2,bot,s:{...BASE},wins:0,owned:[]}}
 let bag=[],deck=null;
 function nextLevel(){if(deck!==levels){deck=levels;bag=[]}
@@ -108,7 +109,7 @@ for(const f of fx){f.life-=dt;g.globalAlpha=clamp(f.life*3,0,1);if(f.ring){g.str
 fx=fx.filter(f=>f.life>0);g.globalAlpha=1;g.restore();
 g.font='italic 900 28px Impact';pl.forEach((p,i)=>{g.textAlign=i?'right':'left';const x=i?1256:24;g.fillStyle=p.c1;g.fillText(p.name+'  '+p.wins+'/5',x,40);g.font='14px sans-serif';p.owned.forEach((c,k)=>{g.fillStyle=c.color;g.fillText(c.name,x,62+k*18)});g.font='italic 900 28px Impact'});
 g.textAlign='center';g.fillStyle='#fff';if(state=='play'&&t<1.5)g.fillText(t<.8?L.name:'FIGHT!',640,140)}
-let last=0;function loop(n){const dt=Math.min(.033,(n-last)/1000||0);last=n;if(state=='play'||state=='ko'){const d=state=='ko'&&slow>0?dt*.3:dt;slow-=dt;update(d);draw(d)}else draw(0);requestAnimationFrame(loop)}
+let last=0;function loop(n){requestAnimationFrame(loop);const dt=Math.min(.033,(n-last)/1000||0);last=n;if(state=='play'||state=='ko'){const d=state=='ko'&&slow>0?dt*.3:dt;slow-=dt;update(d);draw(d)}else draw(0)}
 onkeydown=e=>{keys[e.code]=1;if(e.code=='Escape')menu();if(state!='play')return;const p=pl[0];if(e.code=='KeyW'||e.code=='Space'){e.preventDefault();if(!e.repeat)jump(p)}if(e.code.startsWith('Shift'))block(p);if(e.code=='KeyR'&&p.am<p.s.ammo&&p.rl<=0)p.rl=p.s.reload};
 onkeyup=e=>keys[e.code]=0;onblur=()=>{keys={};mouse.d=false};
 cv.onmousemove=e=>{const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)*1280/r.width;mouse.y=(e.clientY-r.top)*720/r.height};
