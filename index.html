@@ -37,7 +37,7 @@ const OG_HASHES=['e7f52c1666bb2847708f77e4dac7d28093ea88f5191636a28b4a9f083fc8fb
 ondragover=e=>e.preventDefault();
 ondrop=async e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(!f||f.size>200||(state!='menu'&&state!='shop'))return;
 const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode((await f.text()).trim())))].map(b=>b.toString(16).padStart(2,'0')).join(''),k=skins.find(k=>k.og);
-const num=OG_HASHES.indexOf(h)+1;if(!num||!k)return menu('That file is not an OG badge.');if(!rec.own.includes(k.name))rec.own.push(k.name);rec.og=num;rec.skin=k.name;save();unveil(k,num)};
+const num=OG_HASHES.indexOf(h)+1;if(!num)return menu('That file does not match any of the 10 OG badges.');if(!k)return menu('Your badge is good, but skins/og.json did not load. Add it to the skins folder.');if(!rec.own.includes(k.name))rec.own.push(k.name);rec.og=num;rec.skin=k.name;save();unveil(k,num)};
 /* data loading */
 async function list(dir){try{const s=await(await fetch(dir+'/')).text();const f=[...s.matchAll(/href="([^"?#]+\.json)"/gi)].map(m=>m[1].split('/').pop()).filter(n=>n!='index.json');if(f.length)return f}catch(e){}return(await fetch(dir+'/index.json')).json()}
 async function load(dir){const out=[];for(const f of await list(dir)){try{const r=await fetch(dir+'/'+f);if(r.ok)out.push(await r.json())}catch(e){console.warn('Skipped '+f,e)}}return out}
@@ -47,7 +47,7 @@ ui.innerHTML=`<h1>RICOCHET RIVALS</h1><div>${ok?levels.length+' arenas, '+cards.
 <div class="rec"><div><b>${rec.win}</b>match wins</div><div><b>${rec.loss}</b>losses</div><div><b>${rec.streak}</b>win streak</div><div><b>${rec.best}</b>best streak</div><div><b>${rec.rounds}</b>rounds won</div></div>
 <div class="r">${Object.keys(DIFF).map(d=>`<button data-d="${d}" class="${d==diff?'on':''}" style="--c:${col[d]}">${d}<br><small>${rec.by[d]?.win||0} W / ${rec.by[d]?.loss||0} L</small></button>`).join('')}</div>
 <div class="r">${ok?'<button id="go">FIGHT</button>':''}<button id="locker">Locker</button><button id="shop">Shop: ${rec.gold} gold</button></div>
-<small>A/D move, W or Space jump, mouse aim and shoot, right click or Shift block, R reload, Esc menu. First to 5 wins. Version 12</small>`;
+<small>A/D move, W or Space jump, mouse aim and shoot, right click or Shift block, R reload, Esc menu. First to 5 wins. Version 13</small>`;
 ui.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{diff=b.dataset.d;menu(msg)});
 ui.querySelector('#shop').onclick=()=>shop();ui.querySelector('#locker').onclick=()=>shop('',true);if(ok)ui.querySelector('#go').onclick=()=>{pl=[wear(fighter('You','#2fe6ff','#1668c9',0),skins.find(k=>k.name==rec.skin&&(!k.og||rec.og))),fighter(diff+' bot','#ff5c7a','#8e1b55',1)];round()}}
 const ok3=c=>CSS.supports('color',c);
