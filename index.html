@@ -79,7 +79,7 @@ const a=S.find(a=>inside(b.x,b.y,b.r,a));if(a){if(b.b>0){b.b--;if(ox+b.r<=a.x||o
 if(hit){b.life=0;burst(b.x,b.y,b.o.c1,16);shake=Math.max(shake,8);beep(120,.15,'sawtooth');if(s.explode){ring(b.x,b.y,'#ff8a2a',s.explode);burst(b.x,b.y,'#ff8a2a',30,450);shake=16;if(!e.dead&&Math.hypot(e.x-b.x,e.y-b.y)<s.explode+24)hurt(e,b.d*.6,b.o)}}}}
 bul=bul.filter(b=>b.life>0)}
 function rr(x,y,w,h,r,c){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
-function circ(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function circ(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,Math.max(0,r),0,7);g.fill()}
 function model(p){g.save();g.translate(p.x,p.y);const dir=Math.cos(p.aim)<0?-1:1,sq=clamp(p.vy/4000,-.15,.15);
 for(const s of[-1,1]){const k=p.gr&&Math.abs(p.vx)>20?Math.sin(p.walk+s*1.57)*8:0;g.strokeStyle=p.c2;g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(s*10,12);g.lineTo(s*13+k,23);g.stroke();rr(s*13+k-9,19,18,8,4,'#171127')}
 g.scale(1-sq*.5,1+sq);g.shadowColor=p.c1;g.shadowBlur=22;
