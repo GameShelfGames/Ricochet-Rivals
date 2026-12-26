@@ -155,7 +155,7 @@ ui.innerHTML=`<h1>RICOCHET RIVALS</h1><div>${ok?levels.length+' arenas, '+cards.
 <div class="rec"><div><b>${rec.win}</b>match wins</div><div><b>${rec.loss}</b>losses</div><div><b>${rec.streak}</b>win streak</div><div><b>${rec.best}</b>best streak</div><div><b>${rec.rounds}</b>rounds won</div></div>
 <div class="r">${Object.keys(DIFF).map(d=>`<button data-d="${d}" class="${d==diff?'on':''}" style="--c:${col[d]}">${d}<br><small>${rec.by[d]?.win||0} W / ${rec.by[d]?.loss||0} L</small></button>`).join('')}</div>
 <div class="r">${ok?'<button id="go">FIGHT</button>':''}${rec.admin?'<button id="adm">Admin</button>':''}<button id="bp">Battle pass</button><button id="locker">Locker</button><button id="shop">Shop: ${rec.gold} gold</button></div>
-<small>A/D move, W or Space jump, mouse aim and shoot, right click or Shift block, R reload, Esc menu. First to 5 wins. Version 19</small>`;
+<small>A/D move, W or Space jump, mouse aim and shoot, right click or Shift block, R reload, Esc menu. First to 5 wins. Version 20</small>`;
 ui.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{diff=b.dataset.d;menu(msg)});
 ui.querySelector('#shop').onclick=()=>shop();ui.querySelector('#bp').onclick=()=>battlepass();if(rec.admin)ui.querySelector('#adm').onclick=()=>{back='menu';panel()};ui.querySelector('#locker').onclick=()=>shop('',true);if(ok)ui.querySelector('#go').onclick=()=>{matchXp=matchUps=0;matchLoot=[];pl=[wear(fighter('You','#2fe6ff','#1668c9',0),skins.find(k=>k.name==rec.skin&&(!k.og||rec.og))),fighter(diff+' bot','#ff5c7a','#8e1b55',1)];round()}}
 const ok3=c=>CSS.supports('color',c);
@@ -273,7 +273,16 @@ else if(S=='pumpkin'){for(const x of[-12,12,0]){g.beginPath();g.ellipse(x,-2,16,
 else if(S=='robot'){g.roundRect(-24,-24,48,46,5);g.fill();rr(-2,-38,4,14,1,'#ccd');circ(0,-39,5,Math.sin(t*8)>0?'#ff3d5a':'#7a1020');for(const x of[-27,27])circ(x,-6,7,'#8aa0b8');rr(-11,8,22,8,2,'#120c24');rr(-9,10,4+Math.abs(Math.sin(t*3))*14,4,1,'#5dff8a')}
 else if(S=='dragon'){const f=Math.sin(t*(air?20:5))*9;for(const q of[-1,1])poly('#8a1020',[[q*12,-8],[q*46,-36+f],[q*40,-8+f],[q*48,6+f],[q*16,8]]);g.fillStyle=fill;g.beginPath();g.ellipse(0,-2,22,26,0,0,7);g.fill();for(const x of[-13,0,13])poly('#ffd93d',[[x-6,-23],[x,-41],[x+6,-23]]);poly('#ffc77a',[[-10,6],[10,6],[0,22]])}
 else if(S=='galaxy'){g.arc(0,-3,26,0,7);g.fill();for(let i=0;i<14;i++)circ(Math.cos(i*2.4+t*.6)*(i*1.6),-3+Math.sin(i*2.4+t*.6)*(i*1.6),1+Math.abs(Math.sin(t*3+i))*1.5,'#fff');g.strokeStyle='#ff7ad9';g.lineWidth=4;g.beginPath();g.ellipse(0,2,40,11,Math.sin(t)*.3,0,7);g.stroke()}
-else if(S=='og'){g.roundRect(-24,-25,48,46,15);g.fill();g.strokeStyle='#ffd93d';g.lineWidth=3;g.stroke();g.fillStyle='#ffd93d';g.font='italic 900 15px Impact';g.textAlign='center';g.font='italic 900 12px Impact';g.fillText(p.num?p.num+'/10':'OG',-dir*9,17)}
+else if(S=='og'){const gold='#ffd93d',sh=g.shadowBlur;g.shadowBlur=0;
+g.save();g.translate(0,-4);g.rotate(t*.6);for(let i=0;i<12;i++){g.rotate(.5236);poly(i%2?'#ffd93d55':'#fff3a033',[[0,0],[46+Math.sin(t*4+i)*5,-7],[46+Math.sin(t*4+i)*5,7]])}g.restore();
+const f=Math.sin(t*(air?18:4))*(air?11:5)-(p.shot||0)*60;
+for(const q of[-1,1])for(let k=2;k>=0;k--){const a=[[q*16,-8+k*6],[q*(57-k*8),-34+k*19+f*(1-k*.3)],[q*(30-k*3),-2+k*9]];poly(k%2?'#15121f':gold,a);poly(k%2?gold:'#15121f',[a[0],[q*(47-k*8),-27+k*17+f*(1-k*.3)],a[2]])}
+poly('#7a0f2b',[[-14,-12],[-24-Math.sin(t*7)*4,28],[0,21],[24+Math.sin(t*7)*4,28],[14,-12]]);
+g.shadowColor=gold;g.shadowBlur=sh;g.fillStyle=fill;g.beginPath();g.roundRect(-23,-25,46,46,[18,18,12,12]);g.fill();g.strokeStyle=gold;g.lineWidth=3;g.stroke();g.shadowBlur=0;
+for(const q of[-1,1]){poly(gold,[[q*16,-13],[q*34,-22],[q*27,-3],[q*20,0]]);circ(q*24,-8,3,'#fff6c0')}
+poly(gold,[[-19,5],[0,13],[19,5],[0,21]]);circ(0,9,4+Math.sin(t*6),'#ff3d81');circ(-1,8,1.5,'#fff');
+for(let i=0;i<4;i++){const a=t*2+i*1.571,x=Math.cos(a)*43,y=Math.sin(a)*15+4;poly('#fff3a0',[[x,y-7],[x+2,y-2],[x+7,y],[x+2,y+2],[x,y+7],[x-2,y+2],[x-7,y],[x-2,y-2]])}
+g.fillStyle='#fff';g.font='900 10px Impact';g.textAlign='center';g.fillText(p.num?p.num+'/10':'OG',-dir*12,19)}
 else if(S=='crystal'){poly(fill,[[0,-34],[24,-10],[17,18],[0,26],[-17,18],[-24,-10]]);poly('#fff5',[[0,-34],[8,-6],[0,26],[-8,-6]])}
 else{g.roundRect(-23,-24,46,44,p.bot?13:22);g.fill()}
 g.shadowBlur=0;const fx0=dir*5,look=Math.cos(p.aim)*2,ly=Math.sin(p.aim)*2,eye=low?'#ff2a2a':p.eyes||'#9ffcff';
