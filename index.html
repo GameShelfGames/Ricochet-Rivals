@@ -32,6 +32,7 @@ button:hover,button:focus-visible{background:#3a2c78;box-shadow:0 0 18px var(--c
 .fn .item:hover{transform:translateY(-4px) scale(1.03);background:linear-gradient(160deg,#fff,var(--r) 45%,#10163a)}.fn .item.on{outline-color:#fff}
 .fn .item canvas{width:100%;height:auto;display:block}.fn .item b,.fn .item small{display:block;background:#000a;padding:.15em}.fn .item small{color:#ffe14d;border-bottom:5px solid var(--r)}
 .fn footer{padding:.6%;opacity:.85}
+.lvl{display:flex;gap:12px;align-items:center}.lvl b{font:italic 900 24px Impact,sans-serif;color:#33f0ff}.lvl i{width:min(34vw,360px);height:14px;background:#0009;border:2px solid #8d7cff;border-radius:9px;overflow:hidden}.lvl s{display:block;height:100%;background:linear-gradient(90deg,#33f0ff,#ff3d81)}
 </style>
 <div id="w"><canvas width="1280" height="720"></canvas><div id="ui"></div></div>
 <script>
@@ -53,18 +54,23 @@ ondragover=e=>e.preventDefault();
 ondrop=async e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(!f||f.size>200||(state!='menu'&&state!='shop'))return;
 const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode((await f.text()).trim())))].map(b=>b.toString(16).padStart(2,'0')).join(''),k=skins.find(k=>k.og);
 const num=OG_HASHES.indexOf(h)+1;if(!num)return menu('That file does not match any of the 10 OG badges.');if(!k)return menu('Your badge is good, but skins/og.json did not load. Add it to the skins folder.');if(!rec.own.includes(k.name))rec.own.push(k.name);rec.og=num;rec.skin=k.name;save();unveil(k,num)};
+const XP={Easy:10,Normal:20,Hard:35,Nightmare:60},LEVEL_GOLD=25;
+let matchXp=0,matchUps=0;
+function level(){let n=1,x=rec.xp||0,need=100;while(x>=need){x-=need;n++;need+=50}return{n,x,need}}
+function gain(v){const a=level().n;rec.xp=(rec.xp||0)+v;const up=level().n-a;rec.gold+=up*LEVEL_GOLD;matchXp+=v;matchUps+=up;save();if(up)[523,784,1047].forEach((f,i)=>setTimeout(()=>beep(f*2,.4),i*120))}
 /* data loading */
 async function list(dir){try{const s=await(await fetch(dir+'/')).text();const f=[...s.matchAll(/href="([^"?#]+\.json)"/gi)].map(m=>m[1].split('/').pop()).filter(n=>n!='index.json');if(f.length)return f}catch(e){}return(await fetch(dir+'/index.json')).json()}
 async function load(dir){const out=[];for(const f of await list(dir)){try{const r=await fetch(dir+'/'+f);if(r.ok)out.push(await r.json())}catch(e){console.warn('Skipped '+f,e)}}return out}
 function menu(msg=''){ui.style.background='';state='menu';const ok=levels.length&&cards.length;ui.style.display='flex';ui.className='home';
 const col={Easy:'#59e36a',Normal:'#33f0ff',Hard:'#ff9b3d',Nightmare:'#ff4a6a'};
 ui.innerHTML=`<h1>RICOCHET RIVALS</h1><div>${ok?levels.length+' arenas, '+cards.length+' powerups':'Could not load the game files. Check that the levels and powerups folders are next to index.html, then refresh.'} ${msg}</div>
+<div class="lvl"><b>LEVEL ${level().n}</b><i><s style="width:${level().x/level().need*100}%"></s></i>${level().x} / ${level().need} XP</div>
 <div class="rec"><div><b>${rec.win}</b>match wins</div><div><b>${rec.loss}</b>losses</div><div><b>${rec.streak}</b>win streak</div><div><b>${rec.best}</b>best streak</div><div><b>${rec.rounds}</b>rounds won</div></div>
 <div class="r">${Object.keys(DIFF).map(d=>`<button data-d="${d}" class="${d==diff?'on':''}" style="--c:${col[d]}">${d}<br><small>${rec.by[d]?.win||0} W / ${rec.by[d]?.loss||0} L</small></button>`).join('')}</div>
 <div class="r">${ok?'<button id="go">FIGHT</button>':''}<button id="locker">Locker</button><button id="shop">Shop: ${rec.gold} gold</button></div>
-<small>A/D move, W or Space jump, mouse aim and shoot, right click or Shift block, R reload, Esc menu. First to 5 wins. Version 15</small>`;
+<small>A/D move, W or Space jump, mouse aim and shoot, right click or Shift block, R reload, Esc menu. First to 5 wins. Version 16</small>`;
 ui.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{diff=b.dataset.d;menu(msg)});
-ui.querySelector('#shop').onclick=()=>shop();ui.querySelector('#locker').onclick=()=>shop('',true);if(ok)ui.querySelector('#go').onclick=()=>{pl=[wear(fighter('You','#2fe6ff','#1668c9',0),skins.find(k=>k.name==rec.skin&&(!k.og||rec.og))),fighter(diff+' bot','#ff5c7a','#8e1b55',1)];round()}}
+ui.querySelector('#shop').onclick=()=>shop();ui.querySelector('#locker').onclick=()=>shop('',true);if(ok)ui.querySelector('#go').onclick=()=>{matchXp=matchUps=0;pl=[wear(fighter('You','#2fe6ff','#1668c9',0),skins.find(k=>k.name==rec.skin&&(!k.og||rec.og))),fighter(diff+' bot','#ff5c7a','#8e1b55',1)];round()}}
 const ok3=c=>CSS.supports('color',c);
 function wear(p,k){if(!k)return p;if(ok3(k.color))p.c1=k.color;if(ok3(k.color2))p.c2=k.color2;p.hat=k.hat;p.eyes=ok3(k.eyes)?k.eyes:null;p.rainbow=k.rainbow;p.shape=k.shape;p.particles=k.particles;p.reactive=k.reactive;p.num=k.og?rec.og:0;if(p.num&&p.name)p.name+=' #'+p.num+'/10';return p}
 const demo=k=>wear({x:0,y:0,vx:0,vy:0,c1:'#2fe6ff',c2:'#1668c9',bot:0,demo:1,gr:1,walk:0,flash:0,bl:0,s:BASE,aim:0},k);
@@ -121,8 +127,8 @@ function burst(x,y,c,n,sp=300){for(let i=0;i<n;i++){const a=R(0,6.28),v=R(.2,1)*
 const ring=(x,y,c,max)=>fx.push({x,y,c,ring:max,life:.35});
 function hurt(p,d,from){if(state!='play')return;p.hp-=d;p.flash=.12;if(from.s.lifesteal&&from!=p)from.hp=Math.min(from.s.hp,from.hp+d*from.s.lifesteal);if(p.hp<=0)ko(p)}
 function ko(p){state='ko';slow=1.4;shake=30;burst(p.x,p.y,p.c1,90,700);burst(p.x,p.y,'#fff',30,400);ring(p.x,p.y,p.c1,260);beep(160,.7,'sawtooth',.15);p.dead=1;const w=pl.find(q=>q!=p);
-if(w.reactive)for(let i=0;i<5;i++){const c=`hsl(${i*72},100%,65%)`;ring(w.x,w.y-20,c,60+i*25);burst(w.x+R(-90,90),w.y-R(40,150),c,22,300)}w.wins++;if(!w.bot){rec.rounds++;save()}if(w.wins>=5)score(!w.bot);
-setTimeout(()=>{p.dead=0;if(state!='ko')return;if(w.wins>=5){state='end';ui.style.display='flex';ui.className='';ui.innerHTML=`<h1>${w.bot?'BOT WINS':'YOU WIN'}</h1>${w.bot?'':'<h2>+'+PAY[diff]+' gold</h2>'}<button>Back to menu</button>`;ui.querySelector('button').onclick=()=>menu()}else draft(p)},1800)}
+if(w.reactive)for(let i=0;i<5;i++){const c=`hsl(${i*72},100%,65%)`;ring(w.x,w.y-20,c,60+i*25);burst(w.x+R(-90,90),w.y-R(40,150),c,22,300)}w.wins++;if(!w.bot){rec.rounds++;save()}if(w.wins>=5)score(!w.bot);if(!w.bot)gain(XP[diff]*(w.wins>=5?6:1));
+setTimeout(()=>{p.dead=0;if(state!='ko')return;if(w.wins>=5){state='end';ui.style.display='flex';ui.className='';ui.innerHTML=`<h1>${w.bot?'BOT WINS':'YOU WIN'}</h1>${w.bot?'':'<h2>+'+PAY[diff]+' gold</h2>'}<h2>+${matchXp} XP, level ${level().n}${matchUps?' (level up! +'+matchUps*LEVEL_GOLD+' gold)':''}</h2><button>Back to menu</button>`;ui.querySelector('button').onclick=()=>menu()}else draft(p)},1800)}
 function give(p,c){for(const[k,o]of Object.entries(c.stats)){if(!(k in p.s))continue;p.s[k]=(p.s[k]+(o.add||0))*(o.mul??1)}p.s.ammo=Math.max(1,Math.round(p.s.ammo));p.owned.push(c)}
 function draft(p){const three=[...cards].sort(()=>Math.random()-.5).slice(0,3);if(p.bot){const c=three[0];give(p,c);ui.style.display='flex';ui.innerHTML=`<h2>The bot took ${c.name}</h2>`;state='draft';setTimeout(()=>state=='draft'&&round(),1400);return}
 state='draft';ui.style.display='flex';ui.innerHTML='<h2>You lost the round. Pick a powerup.</h2><div class="r"></div>';three.forEach(c=>{const b=document.createElement('button');b.className='card';b.style.setProperty('--c',c.color);b.innerHTML=`<b>${c.name}</b><span>${c.desc}</span>`;b.onclick=()=>{give(p,c);round()};ui.lastChild.append(b)})}
