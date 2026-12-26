@@ -1,5 +1,8 @@
 {
  "rewards": {
+  "1": {
+   "emote": "Thanks For Playing!"
+  },
   "3": {
    "gold": 50
   },
