@@ -37,23 +37,23 @@ const OG_HASHES=['e7f52c1666bb2847708f77e4dac7d28093ea88f5191636a28b4a9f083fc8fb
 ondragover=e=>e.preventDefault();
 ondrop=async e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(!f||f.size>200||(state!='menu'&&state!='shop'))return;
 const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode((await f.text()).trim())))].map(b=>b.toString(16).padStart(2,'0')).join(''),k=skins.find(k=>k.og);
-const num=OG_HASHES.indexOf(h)+1;if(!num||!k)return menu('That file is not an OG badge.');if(!rec.own.includes(k.name))rec.own.push(k.name);rec.og=num;rec.skin=k.name;save();shop('OG skin '+num+'/10 unlocked and equipped!')};
+const num=OG_HASHES.indexOf(h)+1;if(!num||!k)return menu('That file is not an OG badge.');if(!rec.own.includes(k.name))rec.own.push(k.name);rec.og=num;rec.skin=k.name;save();unveil(k,num)};
 /* data loading */
 async function list(dir){try{const s=await(await fetch(dir+'/')).text();const f=[...s.matchAll(/href="([^"?#]+\.json)"/gi)].map(m=>m[1].split('/').pop()).filter(n=>n!='index.json');if(f.length)return f}catch(e){}return(await fetch(dir+'/index.json')).json()}
 async function load(dir){const out=[];for(const f of await list(dir)){try{const r=await fetch(dir+'/'+f);if(r.ok)out.push(await r.json())}catch(e){console.warn('Skipped '+f,e)}}return out}
-function menu(msg=''){state='menu';const ok=levels.length&&cards.length;ui.style.display='flex';ui.className='home';
+function menu(msg=''){ui.style.background='';state='menu';const ok=levels.length&&cards.length;ui.style.display='flex';ui.className='home';
 const col={Easy:'#59e36a',Normal:'#33f0ff',Hard:'#ff9b3d',Nightmare:'#ff4a6a'};
 ui.innerHTML=`<h1>RICOCHET RIVALS</h1><div>${ok?levels.length+' arenas, '+cards.length+' powerups':'Could not load the game files. Check that the levels and powerups folders are next to index.html, then refresh.'} ${msg}</div>
 <div class="rec"><div><b>${rec.win}</b>match wins</div><div><b>${rec.loss}</b>losses</div><div><b>${rec.streak}</b>win streak</div><div><b>${rec.best}</b>best streak</div><div><b>${rec.rounds}</b>rounds won</div></div>
 <div class="r">${Object.keys(DIFF).map(d=>`<button data-d="${d}" class="${d==diff?'on':''}" style="--c:${col[d]}">${d}<br><small>${rec.by[d]?.win||0} W / ${rec.by[d]?.loss||0} L</small></button>`).join('')}</div>
 <div class="r">${ok?'<button id="go">FIGHT</button>':''}<button id="locker">Locker</button><button id="shop">Shop: ${rec.gold} gold</button></div>
-<small>A/D move, W or Space jump, mouse aim and shoot, right click or Shift block, R reload, Esc menu. First to 5 wins. Version 11</small>`;
+<small>A/D move, W or Space jump, mouse aim and shoot, right click or Shift block, R reload, Esc menu. First to 5 wins. Version 12</small>`;
 ui.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{diff=b.dataset.d;menu(msg)});
 ui.querySelector('#shop').onclick=()=>shop();ui.querySelector('#locker').onclick=()=>shop('',true);if(ok)ui.querySelector('#go').onclick=()=>{pl=[wear(fighter('You','#2fe6ff','#1668c9',0),skins.find(k=>k.name==rec.skin&&(!k.og||rec.og))),fighter(diff+' bot','#ff5c7a','#8e1b55',1)];round()}}
 const ok3=c=>CSS.supports('color',c);
 function wear(p,k){if(!k)return p;if(ok3(k.color))p.c1=k.color;if(ok3(k.color2))p.c2=k.color2;p.hat=k.hat;p.eyes=ok3(k.eyes)?k.eyes:null;p.rainbow=k.rainbow;p.shape=k.shape;p.particles=k.particles;p.reactive=k.reactive;p.num=k.og?rec.og:0;if(p.num&&p.name)p.name+=' #'+p.num+'/10';return p}
 const demo=k=>wear({x:0,y:0,vx:0,vy:0,c1:'#2fe6ff',c2:'#1668c9',bot:0,demo:1,gr:1,walk:0,flash:0,bl:0,s:BASE,aim:0},k);
-function shop(msg='',own=false){state='shop';previews=[];ui.className='';ui.style.display='flex';
+function shop(msg='',own=false){ui.style.background='';state='shop';previews=[];ui.className='';ui.style.display='flex';
 ui.innerHTML=`<h2>${own?'Your locker':'Skin shop: '+rec.gold+' gold'}</h2><div>${msg||own&&'Click a skin to equip it.'||'Win matches to earn gold. '+Object.entries(PAY).map(([d,v])=>d+' '+v).join(', ')+'.'}</div><div class="shop"></div><button id="back">Back to menu</button>`;
 ui.querySelector('#back').onclick=()=>menu();
 [{name:'Classic',price:0},...skins.filter(k=>!k.og||rec.og).sort((a,b)=>(a.price||0)-(b.price||0))].filter(k=>!own||!(k.price||k.og)||rec.own.includes(k.name)).forEach(k=>{const id=k.price||k.og?k.name:'',has=!id||rec.own.includes(id),b=document.createElement('button'),c=document.createElement('canvas');c.width=220;c.height=200;
@@ -62,6 +62,23 @@ const label=document.createElement('div');label.textContent=k.name+(k.og?' '+rec
 b.append(c,label);b.disabled=!has&&rec.gold<k.price;
 b.onclick=()=>{if(!has){if(!confirm('Buy '+k.name+' for '+k.price+' gold?'))return;rec.gold-=k.price;rec.own.push(id)}rec.skin=id;save();shop('',own)};ui.querySelector('.shop').append(b)})}
 let previews=[];
+let show;
+function unveil(k,num){state='reveal';ui.style.display='none';ui.className='';show={start:performance.now(),p:demo(k),num,done:0};
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)show.start-=4400;
+const note=(ms,f,d,w)=>setTimeout(()=>{if(state=='reveal')beep(f,d,w,.09)},ms);
+for(let i=0;i<10;i++)note(i*190,200+i*70,.18,'triangle');note(2000,120,1.2,'sawtooth');[523,659,784,1047].forEach((f,i)=>note(2500+i*160,f*2,.7,'square'));note(3500,180,.6,'sawtooth')}
+function cinema(){const u=(performance.now()-show.start)/1000,p=show.p;t=u;g.save();g.fillStyle='#05020c';g.fillRect(0,0,1280,720);
+const hit=(at,len)=>u<at?0:Math.max(0,1-(u-at)/len),pop=(at)=>{const k=Math.min(1,Math.max(0,(u-at)/.45))-1;return 1+k*k*(2.7*k+1.7)},jolt=u<2?u*5:hit(2,.8)*30+hit(3.5,.4)*18;
+g.translate(R(-jolt,jolt),R(-jolt,jolt));g.translate(640,340);
+const text=(s,y,size,c,k)=>{if(k<=0)return;g.save();g.translate(0,y);g.scale(k,k);g.font=`italic 900 ${size}px Impact`;g.textAlign='center';g.shadowColor=c;g.shadowBlur=30;g.lineWidth=8;g.strokeStyle='#120a2e';g.strokeText(s,0,0);g.fillStyle=c;g.fillText(s,0,0);g.restore()};
+if(u<2){for(let i=0;i<120;i++){const q=(u*(.6+i%5*.12)+i*.137)%1,a=i*2.4+q*3+u,d=(1-q)*750;g.globalAlpha=q;circ(Math.cos(a)*d,Math.sin(a)*d,2+q*5,i%3?'#ffd93d':'#fff')}g.globalAlpha=1;g.shadowColor='#ffd93d';g.shadowBlur=80;circ(0,0,u*u*22+Math.sin(u*40)*5,'#fff6c0');g.shadowBlur=0}
+else{const v=u-2;g.save();g.rotate(u*.25);for(let i=0;i<18;i++){g.rotate(6.283/18);g.fillStyle=i%2?'#ffd93d2b':'#ff3d8122';g.beginPath();g.moveTo(0,0);g.lineTo(900,-80);g.lineTo(900,80);g.fill()}g.restore();
+for(let i=0;i<4;i++){const q=(v*.7+i/4)%1;g.globalAlpha=1-q;g.strokeStyle=i%2?'#33f0ff':'#ffd93d';g.lineWidth=10*(1-q);g.beginPath();g.arc(0,0,q*700,0,7);g.stroke()}g.globalAlpha=1;
+for(let i=0;i<150;i++){const a=i*2.399,sp=200+(i*53)%500,e=(1-Math.exp(-v*2))/2;g.save();g.translate(Math.cos(a)*sp*e*1.8,Math.sin(a)*sp*e+((v*(60+i%7*22)+i*31)%760)*Math.min(1,v/2));g.rotate(v*5+i);rr(-5,-3,10,6,1,`hsl(${i*47},100%,62%)`);g.restore()}
+g.save();g.translate(0,20+Math.sin(u*2.5)*10);const z=4.8*pop(2);g.scale(z*(u<3.2?Math.cos((u-2)/1.2*12.566):1),z);p.shot=hit(3.5,.2);p.aim=Math.sin(u*2)*.25;p.am=4;model(p);g.restore();
+text('OG FOUNDER',-220,110,'#ffd93d',u>2.7?pop(2.7):0);text('#'+show.num+' OF 10',260,84,'#33f0ff',u>3.5?pop(3.5):0)}
+g.restore();const f=hit(2,.5);if(f){g.globalAlpha=f;g.fillStyle='#fff';g.fillRect(0,0,1280,720);g.globalAlpha=1}
+if(u>4.5&&!show.done){show.done=1;ui.style.display='flex';ui.innerHTML='<button style="margin-top:auto;margin-bottom:1.5vh">Continue</button>';ui.style.background='transparent';ui.querySelector('button').onclick=()=>shop('OG skin '+show.num+'/10 unlocked and equipped!')}}
 function paint(){for(const[c,p]of previews){const main=g,u=t%2;g=c.getContext('2d');g.clearRect(0,0,220,200);g.save();g.translate(100,125);g.scale(2,2);p.shot=p.reactive&&u<.14?.14-u:0;p.flash=p.reactive&&u>1.7?.1:0;p.gr=t%4<2;model(p);g.restore();g=main}}
 function fighter(name,c1,c2,bot){return{name,c1,c2,bot,s:{...BASE},wins:0,owned:[]}}
 let bag=[],deck=null;
@@ -183,7 +200,7 @@ for(const f of fx){f.life-=dt;g.globalAlpha=clamp(f.life*3,0,1);if(f.ring){g.str
 fx=fx.filter(f=>f.life>0);g.globalAlpha=1;g.restore();
 g.font='italic 900 28px Impact';pl.forEach((p,i)=>{g.textAlign=i?'right':'left';const x=i?1256:24;g.fillStyle=p.c1;g.fillText(p.name+'  '+p.wins+'/5',x,40);g.font='14px sans-serif';p.owned.forEach((c,k)=>{g.fillStyle=c.color;g.fillText(c.name,x,62+k*18)});g.font='italic 900 28px Impact'});
 g.textAlign='center';g.fillStyle='#fff';if(state=='play'&&t<1.5)g.fillText(t<.8?L.name:'FIGHT!',640,140)}
-let last=0;function loop(n){requestAnimationFrame(loop);const dt=Math.min(.033,(n-last)/1000||0);last=n;if(state=='play'||state=='ko'){const d=state=='ko'&&slow>0?dt*.3:dt;slow-=dt;update(d);draw(d)}else if(state=='menu'||state=='shop'){home(n);if(state=='shop')paint()}else draw(0)}
+let last=0;function loop(n){requestAnimationFrame(loop);const dt=Math.min(.033,(n-last)/1000||0);last=n;if(state=='play'||state=='ko'){const d=state=='ko'&&slow>0?dt*.3:dt;slow-=dt;update(d);draw(d)}else if(state=='menu'||state=='shop'){home(n);if(state=='shop')paint()}else if(state=='reveal')cinema();else draw(0)}
 onkeydown=e=>{keys[e.code]=1;if(e.code=='Escape')menu();if(state!='play')return;const p=pl[0];if(e.code=='KeyW'||e.code=='Space'){e.preventDefault();if(!e.repeat)jump(p)}if(e.code.startsWith('Shift'))block(p);if(e.code=='KeyR'&&p.am<p.s.ammo&&p.rl<=0)p.rl=p.s.reload};
 onkeyup=e=>keys[e.code]=0;onblur=()=>{keys={};mouse.d=false};
 cv.onmousemove=e=>{const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)*1280/r.width;mouse.y=(e.clientY-r.top)*720/r.height};
