@@ -1,0 +1,16 @@
+{
+ "name": "Buckshot",
+ "desc": "+3 bullets, wide spread",
+ "color": "#ffd93d",
+ "stats": {
+  "bullets": {
+   "add": 3
+  },
+  "spread": {
+   "add": 0.16
+  },
+  "damage": {
+   "mul": 0.55
+  }
+ }
+}

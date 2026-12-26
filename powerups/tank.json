@@ -1,0 +1,13 @@
+{
+ "name": "Thick Hide",
+ "desc": "+60% health, slower",
+ "color": "#8fa4ff",
+ "stats": {
+  "hp": {
+   "mul": 1.6
+  },
+  "speed": {
+   "mul": 0.9
+  }
+ }
+}

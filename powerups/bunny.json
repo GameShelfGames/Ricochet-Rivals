@@ -1,0 +1,13 @@
+{
+ "name": "Spring Legs",
+ "desc": "+2 jumps, jump higher",
+ "color": "#6fd6ff",
+ "stats": {
+  "jumps": {
+   "add": 2
+  },
+  "jump": {
+   "mul": 1.12
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "name": "Aegis",
+ "desc": "Block recharges twice as fast",
+ "color": "#ffe7a0",
+ "stats": {
+  "blockcd": {
+   "mul": 0.5
+  },
+  "hp": {
+   "add": 15
+  }
+ }
+}

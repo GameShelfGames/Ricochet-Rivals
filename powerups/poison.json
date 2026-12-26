@@ -1,0 +1,10 @@
+{
+ "name": "Toxin",
+ "desc": "Hits deal damage over time",
+ "color": "#9be22d",
+ "stats": {
+  "poison": {
+   "add": 18
+  }
+ }
+}

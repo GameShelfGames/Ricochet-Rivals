@@ -1,0 +1,10 @@
+{
+ "name": "Leech",
+ "desc": "Heal 40% of damage dealt",
+ "color": "#d14cff",
+ "stats": {
+  "lifesteal": {
+   "add": 0.4
+  }
+ }
+}

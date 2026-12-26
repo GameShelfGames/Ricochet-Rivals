@@ -1,0 +1,13 @@
+{
+ "name": "Rubber Rounds",
+ "desc": "Bullets bounce 3 times",
+ "color": "#59e36a",
+ "stats": {
+  "bounce": {
+   "add": 3
+  },
+  "damage": {
+   "mul": 1.1
+  }
+ }
+}

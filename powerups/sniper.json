@@ -1,0 +1,19 @@
+{
+ "name": "Railgun",
+ "desc": "Fast, flat, deadly",
+ "color": "#ffffff",
+ "stats": {
+  "speed_b": {
+   "mul": 1.8
+  },
+  "grav": {
+   "mul": 0.2
+  },
+  "damage": {
+   "mul": 1.35
+  },
+  "ammo": {
+   "add": -1
+  }
+ }
+}

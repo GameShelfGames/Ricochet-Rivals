@@ -1,0 +1,16 @@
+{
+ "name": "Caffeine",
+ "desc": "Fire much faster",
+ "color": "#ff5d8f",
+ "stats": {
+  "cooldown": {
+   "mul": 0.55
+  },
+  "ammo": {
+   "add": 3
+  },
+  "damage": {
+   "mul": 0.85
+  }
+ }
+}

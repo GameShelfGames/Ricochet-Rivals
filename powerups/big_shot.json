@@ -1,0 +1,16 @@
+{
+ "name": "Big Shot",
+ "desc": "Huge heavy bullets",
+ "color": "#ff9b3d",
+ "stats": {
+  "damage": {
+   "mul": 1.6
+  },
+  "size": {
+   "mul": 1.9
+  },
+  "cooldown": {
+   "mul": 1.25
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "name": "Boom Tips",
+ "desc": "Bullets explode",
+ "color": "#ff4a2f",
+ "stats": {
+  "explode": {
+   "add": 90
+  },
+  "cooldown": {
+   "mul": 1.2
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "name": "Bloodhound",
+ "desc": "Bullets seek the enemy",
+ "color": "#4ce0d2",
+ "stats": {
+  "homing": {
+   "add": 3
+  },
+  "speed_b": {
+   "mul": 0.75
+  }
+ }
+}
