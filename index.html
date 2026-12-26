@@ -21,14 +21,13 @@ onerror=(m,src,line)=>{let e=document.getElementById('err');if(!e){e=document.bo
 /* data loading */
 async function list(dir){try{const s=await(await fetch(dir+'/')).text();const f=[...s.matchAll(/href="([^"?#]+\.json)"/gi)].map(m=>m[1].split('/').pop()).filter(n=>n!='index.json');if(f.length)return f}catch(e){}return(await fetch(dir+'/index.json')).json()}
 async function load(dir){const out=[];for(const f of await list(dir)){try{const r=await fetch(dir+'/'+f);if(r.ok)out.push(await r.json())}catch(e){console.warn('Skipped '+f,e)}}return out}
-async function pick(files){const l=[],c=[],bad=[];for(const f of files){const p=f.webkitRelativePath;if(!p.endsWith('.json')||f.name=='index.json')continue;const to=p.includes('/levels/')?l:p.includes('/powerups/')?c:null;if(to)try{to.push(JSON.parse(await f.text()))}catch(e){bad.push(f.name)}}levels=l;cards=c;menu(bad.length?'Broken JSON: '+bad.join(', '):'')}
 function menu(msg=''){state='menu';const ok=levels.length&&cards.length;ui.style.display='flex';
-ui.innerHTML=`<h1>RICOCHET RIVALS</h1><small>Version 3</small><div>${ok?levels.length+' levels and '+cards.length+' powerups loaded':'Choose the game folder to load levels and powerups.'} ${msg}</div>
+ui.innerHTML=`<h1>RICOCHET RIVALS</h1><small>Version 4</small><div>${ok?levels.length+' levels and '+cards.length+' powerups loaded':'Could not load the game files. Check that the levels and powerups folders are next to index.html, then refresh.'} ${msg}</div>
 <div class="r">${Object.keys(DIFF).map(d=>`<button data-d="${d}" style="--c:${d==diff?'#ffd93d':'#555'}">${d}</button>`).join('')}</div>
-<div class="r">${ok?'<button id="go">Fight</button>':''}${ok?'':'<label>Choose game folder<input id="f" type="file" webkitdirectory hidden></label>'}</div>
+<div class="r">${ok?'<button id="go">Fight</button>':''}</div>
 <small>A/D move, W or Space jump, mouse aim and shoot, right click or Shift block, R reload, Esc menu. First to 5 wins.</small>`;
 ui.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{diff=b.dataset.d;menu(msg)});
-if(!ok)ui.querySelector('#f').onchange=e=>pick(e.target.files);if(ok)ui.querySelector('#go').onclick=()=>{pl=[fighter('You','#2fe6ff','#1668c9',0),fighter(diff+' bot','#ff5c7a','#8e1b55',1)];round()}}
+if(ok)ui.querySelector('#go').onclick=()=>{pl=[fighter('You','#2fe6ff','#1668c9',0),fighter(diff+' bot','#ff5c7a','#8e1b55',1)];round()}}
 function fighter(name,c1,c2,bot){return{name,c1,c2,bot,s:{...BASE},wins:0,owned:[]}}
 let bag=[],deck=null;
 function nextLevel(){if(deck!==levels){deck=levels;bag=[]}
