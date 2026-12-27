@@ -1,0 +1,44 @@
+[
+ {
+  "name": "Gold Pistol",
+  "price": 600,
+  "style": "gold",
+  "color": "#ffd93d",
+  "color2": "#8a5a00"
+ },
+ {
+  "name": "Banana Blaster",
+  "price": 1200,
+  "style": "banana",
+  "color": "#ffe135",
+  "color2": "#5a3b0a"
+ },
+ {
+  "name": "Big Fish",
+  "price": 2000,
+  "style": "fish",
+  "color": "#4fc3ff",
+  "color2": "#ff8a3d"
+ },
+ {
+  "name": "Laser Lance",
+  "price": 3500,
+  "style": "laser",
+  "color": "#ff3df0",
+  "color2": "#2a1a4a"
+ },
+ {
+  "name": "Rocket Tube",
+  "price": 6000,
+  "style": "rocket",
+  "color": "#ffd000",
+  "color2": "#4a5a3a"
+ },
+ {
+  "name": "Dragon Maw",
+  "price": 10000,
+  "style": "dragon",
+  "color": "#c81e3c",
+  "color2": "#ff9a1f"
+ }
+]
