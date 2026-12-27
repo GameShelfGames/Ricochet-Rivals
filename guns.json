@@ -1,44 +1,44 @@
 [
  {
-  "name": "Gold Pistol",
+  "name": "Neon Sidearm",
   "price": 600,
-  "style": "gold",
-  "color": "#ffd93d",
-  "color2": "#8a5a00"
+  "style": "sidearm",
+  "color": "#33f0ff",
+  "color2": "#ff3d81"
  },
  {
-  "name": "Banana Blaster",
+  "name": "Pulse Repeater",
   "price": 1200,
-  "style": "banana",
-  "color": "#ffe135",
-  "color2": "#5a3b0a"
+  "style": "pulse",
+  "color": "#59ff8a",
+  "color2": "#eaffea"
  },
  {
-  "name": "Big Fish",
+  "name": "Arc Caster",
   "price": 2000,
-  "style": "fish",
-  "color": "#4fc3ff",
-  "color2": "#ff8a3d"
+  "style": "arc",
+  "color": "#6fa8ff",
+  "color2": "#ffffff"
  },
  {
   "name": "Laser Lance",
   "price": 3500,
   "style": "laser",
   "color": "#ff3df0",
-  "color2": "#2a1a4a"
+  "color2": "#ffffff"
  },
  {
-  "name": "Rocket Tube",
+  "name": "Plasma Cannon",
   "price": 6000,
-  "style": "rocket",
-  "color": "#ffd000",
-  "color2": "#4a5a3a"
+  "style": "plasma",
+  "color": "#ff9b3d",
+  "color2": "#ffe66b"
  },
  {
-  "name": "Dragon Maw",
+  "name": "Void Reaper",
   "price": 10000,
-  "style": "dragon",
-  "color": "#c81e3c",
-  "color2": "#ff9a1f"
+  "style": "void",
+  "color": "#a45bff",
+  "color2": "#ff3d81"
  }
 ]
