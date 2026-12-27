@@ -1,9 +1,14 @@
 [
  "angel.json",
+ "ember_dragon.json",
+ "galaxy_overlord.json",
  "gentleman.json",
  "king.json",
+ "mecha_unit.json",
  "mint.json",
+ "og.json",
  "prism.json",
+ "pumpkin_menace.json",
  "toxic.json",
  "void.json"
 ]

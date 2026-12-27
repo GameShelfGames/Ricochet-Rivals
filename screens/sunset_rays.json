@@ -1,0 +1,10 @@
+{
+ "name": "Sunset Rays",
+ "price": 500,
+ "art": "rays",
+ "accent": "#ffd93d",
+ "colors": [
+  "#2a0a4a",
+  "#c2326e"
+ ]
+}

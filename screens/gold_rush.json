@@ -1,0 +1,10 @@
+{
+ "name": "Gold Rush",
+ "pass": true,
+ "art": "rays",
+ "accent": "#fff3a0",
+ "colors": [
+  "#2b1d05",
+  "#a87b12"
+ ]
+}

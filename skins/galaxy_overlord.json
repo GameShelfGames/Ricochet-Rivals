@@ -1,0 +1,11 @@
+{
+ "name": "Galaxy Overlord",
+ "color": "#7a4dff",
+ "color2": "#05021a",
+ "shape": "galaxy",
+ "eyes": "#ffffff",
+ "particles": "rainbow",
+ "reactive": true,
+ "hat": "crown",
+ "pass": true
+}

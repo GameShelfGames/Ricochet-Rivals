@@ -1,0 +1,10 @@
+{
+ "name": "Frozen Grid",
+ "pass": true,
+ "art": "grid",
+ "accent": "#ffffff",
+ "colors": [
+  "#0b1f3a",
+  "#4f86b5"
+ ]
+}

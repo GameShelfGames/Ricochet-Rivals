@@ -1,5 +1,5 @@
 import json, pathlib
-for folder in ('levels', 'powerups', 'skins'):
+for folder in ('levels', 'powerups', 'skins', 'guns', 'screens', 'battlepass'):
     d = pathlib.Path(folder)
     names = []
     for f in sorted(d.glob('*.json')):

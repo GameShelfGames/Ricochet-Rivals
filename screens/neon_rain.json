@@ -1,0 +1,10 @@
+{
+ "name": "Neon Rain",
+ "price": 1500,
+ "art": "rain",
+ "accent": "#33f0ff",
+ "colors": [
+  "#0c1530",
+  "#2c3f7a"
+ ]
+}

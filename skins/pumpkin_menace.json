@@ -1,0 +1,10 @@
+{
+ "name": "Pumpkin Menace",
+ "color": "#ff9a1f",
+ "color2": "#8a3200",
+ "shape": "pumpkin",
+ "eyes": "#fff36b",
+ "particles": "sparkle",
+ "reactive": true,
+ "pass": true
+}

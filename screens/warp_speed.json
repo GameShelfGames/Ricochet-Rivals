@@ -1,0 +1,10 @@
+{
+ "name": "Warp Speed",
+ "pass": true,
+ "art": "stars",
+ "accent": "#8d7cff",
+ "colors": [
+  "#05021a",
+  "#1a0a46"
+ ]
+}

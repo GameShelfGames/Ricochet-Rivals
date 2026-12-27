@@ -1,0 +1,10 @@
+{
+ "name": "Magma Tide",
+ "price": 3000,
+ "art": "lava",
+ "accent": "#ff8a2a",
+ "colors": [
+  "#1a0605",
+  "#6b1d0c"
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "name": "Mecha Unit",
+ "color": "#9fd8ff",
+ "color2": "#2b4a6b",
+ "shape": "robot",
+ "eyes": "#ff3d5a",
+ "particles": "bubbles",
+ "reactive": true,
+ "pass": true
+}

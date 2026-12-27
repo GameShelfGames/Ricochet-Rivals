@@ -1,0 +1,10 @@
+{
+ "name": "Ember Dragon",
+ "color": "#ff4a3d",
+ "color2": "#4a0710",
+ "shape": "dragon",
+ "eyes": "#ffe14d",
+ "particles": "feathers",
+ "reactive": true,
+ "pass": true
+}
