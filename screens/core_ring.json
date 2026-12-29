@@ -1,0 +1,10 @@
+{
+ "name": "Core Ring",
+ "crate": true,
+ "art": "cores",
+ "colors": [
+  "#10062a",
+  "#2a1470"
+ ],
+ "accent": "#2effd0"
+}

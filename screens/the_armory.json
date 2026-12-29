@@ -1,0 +1,10 @@
+{
+ "name": "The Armory",
+ "crate": true,
+ "art": "armory",
+ "colors": [
+  "#14101f",
+  "#2a2444"
+ ],
+ "accent": "#33f0ff"
+}

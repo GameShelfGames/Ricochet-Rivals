@@ -1,0 +1,7 @@
+{
+ "name": "Storm Trident",
+ "crate": true,
+ "style": "trident",
+ "color": "#33f0ff",
+ "color2": "#0a4a8a"
+}

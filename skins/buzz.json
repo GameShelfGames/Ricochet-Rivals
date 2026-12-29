@@ -1,0 +1,9 @@
+{
+ "name": "Buzz",
+ "crate": true,
+ "color": "#ffe135",
+ "color2": "#c98a00",
+ "shape": "bee",
+ "eyes": "#14141f",
+ "reactive": true
+}

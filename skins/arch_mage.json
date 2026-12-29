@@ -1,0 +1,9 @@
+{
+ "name": "Arch Mage",
+ "crate": true,
+ "color": "#8d5cff",
+ "color2": "#24105a",
+ "shape": "wizard",
+ "eyes": "#fff36b",
+ "reactive": true
+}

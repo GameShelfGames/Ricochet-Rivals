@@ -1,0 +1,9 @@
+{
+ "name": "Prickles",
+ "crate": true,
+ "color": "#4fe06a",
+ "color2": "#0d5a2a",
+ "shape": "cactus",
+ "eyes": "#14141f",
+ "reactive": true
+}

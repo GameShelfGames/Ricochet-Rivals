@@ -1,0 +1,9 @@
+{
+ "name": "Bonehead",
+ "crate": true,
+ "color": "#e9e6ff",
+ "color2": "#6a6390",
+ "shape": "skull",
+ "eyes": "#ff2d55",
+ "reactive": true
+}

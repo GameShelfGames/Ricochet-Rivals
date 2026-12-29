@@ -1,0 +1,10 @@
+{
+ "name": "Skin Parade",
+ "crate": true,
+ "art": "parade",
+ "colors": [
+  "#2a0533",
+  "#c2326e"
+ ],
+ "accent": "#ffd93d"
+}

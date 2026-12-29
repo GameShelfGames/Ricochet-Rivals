@@ -1,0 +1,9 @@
+{
+ "name": "Area 51",
+ "crate": true,
+ "color": "#7dffd8",
+ "color2": "#0f6b5a",
+ "shape": "alien",
+ "eyes": "#ffffff",
+ "reactive": true
+}

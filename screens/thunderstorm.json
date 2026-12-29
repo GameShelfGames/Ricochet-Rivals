@@ -1,0 +1,10 @@
+{
+ "name": "Thunderstorm",
+ "crate": true,
+ "art": "storm",
+ "colors": [
+  "#0a0f24",
+  "#34406a"
+ ],
+ "accent": "#9fd0ff"
+}

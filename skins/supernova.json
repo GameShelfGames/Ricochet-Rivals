@@ -1,0 +1,13 @@
+{
+ "name": "Supernova",
+ "crate": true,
+ "nova": true,
+ "color": "#ffffff",
+ "color2": "#ff2fd0",
+ "shape": "nova",
+ "eyes": "#fff36b",
+ "rainbow": true,
+ "particles": "rainbow",
+ "reactive": true,
+ "hat": "crown"
+}

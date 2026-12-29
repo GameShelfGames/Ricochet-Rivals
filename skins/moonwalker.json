@@ -1,0 +1,9 @@
+{
+ "name": "Moonwalker",
+ "crate": true,
+ "color": "#ff9b3d",
+ "color2": "#8a3200",
+ "shape": "astro",
+ "eyes": "#33f0ff",
+ "reactive": true
+}

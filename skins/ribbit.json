@@ -1,0 +1,9 @@
+{
+ "name": "Ribbit",
+ "crate": true,
+ "color": "#8dff4a",
+ "color2": "#1c6b1c",
+ "shape": "frog",
+ "eyes": "#14141f",
+ "reactive": true
+}

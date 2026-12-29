@@ -1,0 +1,10 @@
+{
+ "name": "Meteor Strike",
+ "crate": true,
+ "art": "meteor",
+ "colors": [
+  "#0c0620",
+  "#4a1a4a"
+ ],
+ "accent": "#ff8a2a"
+}

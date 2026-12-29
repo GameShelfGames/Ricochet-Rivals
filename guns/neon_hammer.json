@@ -1,0 +1,7 @@
+{
+ "name": "Neon Hammer",
+ "crate": true,
+ "style": "hammer",
+ "color": "#ff3d81",
+ "color2": "#4a0a2a"
+}

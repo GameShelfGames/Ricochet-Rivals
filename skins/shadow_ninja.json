@@ -1,0 +1,9 @@
+{
+ "name": "Shadow Ninja",
+ "crate": true,
+ "color": "#4a4a6a",
+ "color2": "#0a0a14",
+ "shape": "ninja",
+ "eyes": "#fff36b",
+ "reactive": true
+}

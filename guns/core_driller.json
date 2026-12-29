@@ -1,0 +1,7 @@
+{
+ "name": "Core Driller",
+ "crate": true,
+ "style": "drill",
+ "color": "#ffd93d",
+ "color2": "#5a4a00"
+}

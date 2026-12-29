@@ -1,0 +1,10 @@
+{
+ "name": "Countdown",
+ "crate": true,
+ "art": "count",
+ "colors": [
+  "#1a0505",
+  "#6b1020"
+ ],
+ "accent": "#ff3d5a"
+}

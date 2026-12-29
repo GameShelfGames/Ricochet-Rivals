@@ -1,0 +1,10 @@
+{
+ "name": "Hyper Tunnel",
+ "crate": true,
+ "art": "tunnel",
+ "colors": [
+  "#05021a",
+  "#14064a"
+ ],
+ "accent": "#ff3d81"
+}

@@ -1,0 +1,7 @@
+{
+ "name": "Orbit Engine",
+ "crate": true,
+ "style": "orbit",
+ "color": "#d68cff",
+ "color2": "#2a0a5a"
+}

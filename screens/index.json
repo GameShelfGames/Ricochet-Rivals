@@ -1,9 +1,20 @@
 [
+ "champions.json",
+ "core_ring.json",
+ "countdown.json",
  "frozen_grid.json",
  "gold_rush.json",
+ "hyper_tunnel.json",
  "magma_tide.json",
+ "meteor_strike.json",
  "neon_rain.json",
+ "reflection.json",
  "shockwave.json",
+ "skin_parade.json",
  "sunset_rays.json",
+ "supernova_sky.json",
+ "target_lock.json",
+ "the_armory.json",
+ "thunderstorm.json",
  "warp_speed.json"
 ]

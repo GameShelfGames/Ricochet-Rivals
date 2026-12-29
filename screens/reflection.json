@@ -1,0 +1,10 @@
+{
+ "name": "Reflection",
+ "crate": true,
+ "art": "mirror",
+ "colors": [
+  "#06202a",
+  "#0e4a5a"
+ ],
+ "accent": "#7dffd8"
+}

@@ -1,0 +1,9 @@
+{
+ "name": "Frosty",
+ "crate": true,
+ "color": "#ffffff",
+ "color2": "#8fc4ff",
+ "shape": "snow",
+ "eyes": "#14141f",
+ "reactive": true
+}

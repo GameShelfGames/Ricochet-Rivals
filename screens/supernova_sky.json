@@ -1,0 +1,11 @@
+{
+ "name": "Supernova Sky",
+ "crate": true,
+ "nova": true,
+ "art": "nova",
+ "colors": [
+  "#05000f",
+  "#2a0a4a"
+ ],
+ "accent": "#ff2fd0"
+}

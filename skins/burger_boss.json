@@ -1,0 +1,9 @@
+{
+ "name": "Burger Boss",
+ "crate": true,
+ "color": "#f0a84a",
+ "color2": "#8a5018",
+ "shape": "burger",
+ "eyes": "#14141f",
+ "reactive": true
+}

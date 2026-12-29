@@ -1,0 +1,10 @@
+{
+ "name": "Champions",
+ "crate": true,
+ "art": "podium",
+ "colors": [
+  "#1a0a2e",
+  "#5a2a6e"
+ ],
+ "accent": "#8d7cff"
+}

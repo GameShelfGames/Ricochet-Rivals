@@ -1,12 +1,23 @@
 [
  "arc_caster.json",
+ "bubble_pop.json",
+ "core_driller.json",
+ "echo_blaster.json",
  "ember_jaw.json",
  "halo_saw.json",
  "laser_lance.json",
+ "lava_spitter.json",
+ "neon_hammer.json",
  "neon_sidearm.json",
+ "old_thunder.json",
+ "orbit_engine.json",
  "plasma_cannon.json",
  "prism_shard.json",
  "pulse_repeater.json",
+ "stinger.json",
+ "storm_trident.json",
+ "supernova_cannon.json",
+ "tesla_coil.json",
  "twin_scatter.json",
  "void_reaper.json"
 ]

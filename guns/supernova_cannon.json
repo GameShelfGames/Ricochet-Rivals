@@ -1,0 +1,8 @@
+{
+ "name": "Supernova Cannon",
+ "crate": true,
+ "nova": true,
+ "style": "nova",
+ "color": "#ff2fd0",
+ "color2": "#33f0ff"
+}
