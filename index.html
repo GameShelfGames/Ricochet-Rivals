@@ -74,6 +74,12 @@ button:hover,button:focus-visible{background:#3a2c78;box-shadow:0 0 18px var(--c
 .bp .show{width:44%;height:100%;min-height:0;display:flex;align-items:center;justify-content:center}.bp .hero .show canvas{height:auto;width:auto;max-width:100%;max-height:95%}
 .bp .show .ic{font-style:normal;width:auto;min-width:3em;height:3em;padding:0 .5em;display:grid;place-items:center;font-size:3em}
 .bp .show .coinic{width:3em;padding:0}.fn .tier{cursor:pointer}.fn .tier.sel{outline:4px solid #fff;outline-offset:-4px}
+#tut{position:absolute;inset:0;z-index:5;background:#07050fd9;display:flex;align-items:center;justify-content:center;text-align:center}
+#tut.tour{background:#07050f55;align-items:flex-end}#tut>div{background:#140f30;border:3px solid #33f0ff;box-shadow:0 0 30px #33f0ff88;border-radius:14px;padding:1.4% 3%;margin:2%;max-width:70%;font-size:clamp(12px,1.6vw,20px)}
+#tut h2{margin:.1em;font:italic 900 2.2em Impact,sans-serif;color:#ffd93d;text-transform:uppercase}#tut p{margin:.6em}#tut nav{display:flex;gap:10px;justify-content:center}#tut #tn{background:#ff3d81;border-color:#ff3d81}
+kbd{display:inline-block;background:#fff;color:#120a2e;border-bottom:4px solid #8d7cff;border-radius:6px;padding:0 .5em;font:700 1em 'Trebuchet MS',sans-serif}
+#coach{position:absolute;top:11%;left:50%;transform:translateX(-50%);z-index:4;width:max-content;max-width:80%;display:flex;flex-direction:column;align-items:center;gap:4px;background:#140f30ee;border:3px solid #33f0ff;border-radius:14px;padding:10px 24px;text-align:center;pointer-events:none;font-size:clamp(12px,1.6vw,20px)}
+#coach b{font:italic 900 2em Impact,sans-serif;color:#ffd93d;text-transform:uppercase}#coach button{pointer-events:auto;padding:2px 10px;font-size:.7em}
 </style>
 <div id="w"><canvas width="1280" height="720"></canvas><div id="ui"><h1>RICOCHET RIVALS</h1><div class="spin"></div><div id="ld">Loading...</div></div></div>
 <script>
@@ -186,22 +192,44 @@ else if(S=='crystal'){box(8,4,18,9);for(const[x,y,h]of[[30,8,11],[42,3,8],[43,13
 else if(S=='saw'){box(6,3,28,11,5);g.save();g.translate(44,8);g.rotate(t*12);const q=[];for(let i=0;i<20;i++){const r=i%2?9:15;q.push([Math.cos(i*.314)*r,Math.sin(i*.314)*r])}part(q);glow(0,0,4,'#120c24');g.restore()}
 else{box(8,1,28,13,5);box(34,3,14,8,2);part([[12,1],[18,-6],[24,1]]);rr(16,6,22,3,1,'#120c24');glow(48,7,2+w*.5,'#fff')}}
 circ(13,13,6,p.c2)}
+const TUT=[
+['Lobby','<p>Choose a bot difficulty and press FIGHT. Harder bots pay more gold and XP.</p>',()=>menu()],
+['Battle pass','<p>Winning rounds earns XP. Each level can unlock rewards. Click any slot to preview it.</p>',()=>battlepass()],
+['Locker','<p>Equip your skins, guns and loading screens, or pick the Random tile.</p>',()=>shop('',true)],
+['Item shop','<p>Spend the gold you earn from winning matches. That is it, go fight!</p>',()=>shop()]];
+function tutorial(i){let d=document.getElementById('tut');if(!d){d=document.createElement('div');d.id='tut';document.getElementById('w').append(d)}
+const done=()=>{d.remove();menu()};if(i>=TUT.length)return done();const[title,text,go]=TUT[i];if(go)go();else menu();d.className=go?'tour':'';
+d.innerHTML=`<div><small>${i+1} of ${TUT.length}</small><h2>${title}</h2>${text}<nav>${i?'<button id="tb">Back</button>':''}<button id="tn">${i==TUT.length-1?'Start playing':'Next'}</button>${i<TUT.length-1?'<button id="ts2">Skip</button>':''}</nav></div>`;
+d.querySelector('#tn').onclick=()=>tutorial(i+1);if(i)d.querySelector('#tb').onclick=()=>tutorial(i-1);const sk=d.querySelector('#ts2');if(sk)sk.onclick=done}
+let training=null;
+const LESSONS=[['Move','Hold A or D to run.'],['Double jump','Press W or Space, then press it again in the air.'],['Shoot','Aim with the mouse, a little high since bullets drop, and left click. Hit the dummy 3 times.'],['Reload','Press R to reload.'],['Block','The dummy is shooting! Right click or press Shift just before a bullet hits.'],['Finish it','Knock out the dummy.']];
+function coach(){let d=document.getElementById('coach');if(!d){d=document.createElement('div');d.id='coach';document.getElementById('w').append(d)}
+const[n,x]=LESSONS[training.step];d.innerHTML=`<small>Training ${training.step+1} of ${LESSONS.length}</small><b>${n}</b><span>${x}</span><button>Skip tutorial</button>`;d.querySelector('button').onclick=()=>{menu();tutorial(0)}}
+function startTraining(){document.getElementById('tut')?.remove();training={step:0,moved:0,hits:0,blocked:0};
+pl=[wear(fighter('You','#2fe6ff','#1668c9',0),skins.find(k=>k.name==rec.skin&&(!k.og||rec.og))),fighter('Dummy','#ff5c7a','#8e1b55',1)];pl[0].gun=myGun();Object.assign(pl[1].s,{speed_b:620,grav:0,damage:8});pl[0].s.grav=900;
+forced={name:'Training Grounds',sky:['#120a2e','#3b1760'],platform:'#241b4a',accent:'#33f0ff',ambient:'stars',spawns:[[220,500],[780,500]],platforms:[[0,580,1280,60],[520,440,240,26]],moving:[],hazards:[]};round();coach()}
+function lesson(dt){const T=training,p=pl[0],d=pl[1];if(T.step>5)return;T.moved+=Math.abs(p.vx)*dt*(keys.KeyA||keys.KeyD?1:0);
+if([T.moved>220,p.j>=2,T.hits>=3,p.rl>0,T.blocked,false][T.step]){T.step++;beep(880,.25,'triangle');burst(p.x,p.y-30,'#ffd93d',30);if(T.step==4)d.cd=1;if(T.step==5)d.hp=40;coach()}}
+function dummy(p,e){p.aim=Math.atan2(e.y-p.y,e.x-p.x);p.am=p.s.ammo;p.rl=0;if(training.step==4&&p.cd<=-1)shoot(p);return 0}
+function trained(){document.getElementById('coach')?.remove();state='draft';ui.style.display='flex';ui.className='';ui.style.background='';ui.innerHTML='<h2>Nice! In a real match, losing a round lets you pick a powerup.<br>Try picking one.</h2><div class="r"></div>';
+cards.slice(0,3).forEach(c=>{const b=document.createElement('button');b.className='card';b.style.setProperty('--c',c.color);b.innerHTML=`<b>${c.name}</b><span>${c.desc}</span>`;b.onclick=()=>{menu();tutorial(0)};ui.lastChild.append(b)})}
+function endTraining(){training=null;document.getElementById('coach')?.remove();rec.trained=1;save()}
 /* data loading */
 async function list(dir){try{const s=await(await fetch(dir+'/')).text();const f=[...s.matchAll(/href="([^"?#]+\.json)"/gi)].map(m=>m[1].split('/').pop()).filter(n=>n!='index.json');if(f.length)return f}catch(e){}return(await fetch(dir+'/index.json')).json()}
 let loaded=0;
 async function load(dir){const out=await Promise.all((await list(dir)).map(async f=>{try{const r=await fetch(dir+'/'+f);if(r.ok){const j=await r.json(),el=document.getElementById('ld');if(el)el.textContent='Loading... '+(++loaded)+' files';return j}}catch(e){console.warn('Skipped '+f,e)}}));return out.filter(Boolean)}
 const bar=on=>`<header class="top">${[['menu','Lobby'],['bp','Battle pass'],['locker','Locker'],['shop','Item shop']].map(([i,n])=>`<button data-t="${i}" class="${i==on?'on':''}">${n}</button>`).join('')}<span class="coin">${rec.gold} gold</span></header>`;
 const bindBar=()=>ui.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{sel=null;({menu:()=>menu(),bp:()=>battlepass(),locker:()=>shop('',true),shop:()=>shop()})[b.dataset.t]()});
-function menu(msg=''){ui.style.background='';state='menu';const ok=levels.length&&cards.length;ui.style.display='flex';ui.className='home';
+function menu(msg=''){if(training)endTraining();ui.style.background='';state='menu';const ok=levels.length&&cards.length;ui.style.display='flex';ui.className='home';
 const col={Easy:'#59e36a',Normal:'#33f0ff',Hard:'#ff9b3d',Nightmare:'#ff4a6a'};
 ui.innerHTML=`${bar('menu')}<h1>RICOCHET RIVALS</h1><div>${ok?levels.length+' arenas, '+cards.length+' powerups':'Could not load the game files. Check that the levels and powerups folders are next to index.html, then refresh.'} ${msg}</div>
 <div class="lvl"><b>LEVEL ${level().n}</b><i><s style="width:${level().x/level().need*100}%"></s></i>${level().x} / ${level().need} XP</div>
 <div class="rec"><div><b>${rec.win}</b>match wins</div><div><b>${rec.loss}</b>losses</div><div><b>${rec.streak}</b>win streak</div><div><b>${rec.best}</b>best streak</div><div><b>${rec.rounds}</b>rounds won</div></div>
 <div class="r">${Object.keys(DIFF).map(d=>`<button data-d="${d}" class="${d==diff?'on':''}" style="--c:${col[d]}">${d}<br><small>${rec.by[d]?.win||0} W / ${rec.by[d]?.loss||0} L</small></button>`).join('')}</div>
-<div class="r">${ok?'<button id="go">FIGHT</button>':''}${rec.admin?'<button id="adm">Admin</button>':''}</div>
-<small>A/D move, W or Space jump, mouse aim and shoot, right click or Shift block, R reload, Esc menu. First to 5 wins. Version 31</small>`;
+<div class="r">${ok?'<button id="go">FIGHT</button>':''}${rec.admin?'<button id="adm">Admin</button>':''}<button id="how">How to play</button></div>
+<small>A/D move, W or Space jump, mouse aim and shoot, right click or Shift block, R reload, Esc menu. First to 5 wins. Version 33</small>`;
 ui.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{diff=b.dataset.d;menu(msg)});
-bindBar();if(rec.admin)ui.querySelector('#adm').onclick=()=>{back='menu';panel()};if(ok)ui.querySelector('#go').onclick=()=>{shuffle();matchXp=matchUps=0;setTimeout(()=>pl[0]&&(pl[0].gun=myGun()));matchLoot=[];pl=[wear(fighter('You','#2fe6ff','#1668c9',0),skins.find(k=>k.name==rec.skin&&(!k.og||rec.og))),fighter(diff+' bot','#ff5c7a','#8e1b55',1)];startLoad()}}
+bindBar();ui.querySelector('#how').onclick=()=>startTraining();if(rec.admin)ui.querySelector('#adm').onclick=()=>{back='menu';panel()};if(ok)ui.querySelector('#go').onclick=()=>{shuffle();matchXp=matchUps=0;setTimeout(()=>pl[0]&&(pl[0].gun=myGun()));matchLoot=[];pl=[wear(fighter('You','#2fe6ff','#1668c9',0),skins.find(k=>k.name==rec.skin&&(!k.og||rec.og))),fighter(diff+' bot','#ff5c7a','#8e1b55',1)];startLoad()}}
 const ok3=c=>CSS.supports('color',c);
 function wear(p,k){if(!k)return p;if(ok3(k.color))p.c1=k.color;if(ok3(k.color2))p.c2=k.color2;p.hat=k.hat;p.eyes=ok3(k.eyes)?k.eyes:null;p.rainbow=k.rainbow;p.shape=k.shape;p.particles=k.particles;p.reactive=k.reactive;p.num=k.og?rec.og:0;if(p.num&&p.name)p.name+=' #'+p.num+'/10';return p}
 const demo=k=>wear({gun:myGun(),x:0,y:0,vx:0,vy:0,c1:'#2fe6ff',c2:'#1668c9',bot:0,demo:1,gr:1,walk:0,flash:0,bl:0,s:BASE,aim:0},k);
@@ -294,8 +322,8 @@ function solids(dt=1/60){return[...L.platforms.map(a=>({x:a[0],y:a[1],w:a[2],h:a
 const inside=(x,y,r,a)=>x+r>a.x&&x-r<a.x+a.w&&y+r>a.y&&y-r<a.y+a.h;
 function burst(x,y,c,n,sp=300){for(let i=0;i<n;i++){const a=R(0,6.28),v=R(.2,1)*sp;fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c,r:R(2,6),life:R(.2,.7)})}}
 const ring=(x,y,c,max)=>fx.push({x,y,c,ring:max,life:.35});
-function hurt(p,d,from){if(state!='play')return;if(cheats.god&&p==pl[0]){if(d>9000){[p.x,p.y]=L.spawns[0];p.vy=0}return}if(cheats.kill&&from==pl[0]&&p!=from)d=1e9;p.hp-=d;p.flash=.12;if(from.s.lifesteal&&from!=p)from.hp=Math.min(from.s.hp,from.hp+d*from.s.lifesteal);if(p.hp<=0)ko(p)}
-function ko(p){state='ko';slow=1.4;shake=30;burst(p.x,p.y,p.c1,90,700);burst(p.x,p.y,'#fff',30,400);ring(p.x,p.y,p.c1,260);beep(160,.7,'sawtooth',.15);p.dead=1;const w=pl.find(q=>q!=p);
+function hurt(p,d,from){if(state!='play')return;if(training){if(p==pl[0]){p.flash=.12;p.hp=Math.max(20,p.hp-d);return}if(training.step==2)training.hits++;if(training.step<5){p.flash=.12;p.hp=Math.max(30,p.hp-d);return}}if(cheats.god&&p==pl[0]){if(d>9000){[p.x,p.y]=L.spawns[0];p.vy=0}return}if(cheats.kill&&from==pl[0]&&p!=from)d=1e9;p.hp-=d;p.flash=.12;if(from.s.lifesteal&&from!=p)from.hp=Math.min(from.s.hp,from.hp+d*from.s.lifesteal);if(p.hp<=0)ko(p)}
+function ko(p){if(training){state='ko';slow=1;shake=25;p.dead=1;burst(p.x,p.y,p.c1,90,700);ring(p.x,p.y,p.c1,260);beep(160,.7,'sawtooth',.15);training.step=6;setTimeout(()=>training&&state=='ko'&&trained(),1500);return}state='ko';slow=1.4;shake=30;burst(p.x,p.y,p.c1,90,700);burst(p.x,p.y,'#fff',30,400);ring(p.x,p.y,p.c1,260);beep(160,.7,'sawtooth',.15);p.dead=1;const w=pl.find(q=>q!=p);
 if(w.reactive)for(let i=0;i<5;i++){const c=`hsl(${i*72},100%,65%)`;ring(w.x,w.y-20,c,60+i*25);burst(w.x+R(-90,90),w.y-R(40,150),c,22,300)}w.wins++;if(!w.bot){rec.rounds++;save()}if(w.wins>=5)score(!w.bot);if(!w.bot)gain(XP[diff]*(w.wins>=5?6:1));
 setTimeout(()=>{p.dead=0;if(state!='ko')return;if(w.wins>=5){state='end';ui.style.display='flex';ui.className='';ui.innerHTML=`<h1>${w.bot?'BOT WINS':'YOU WIN'}</h1>${w.bot?'':'<h2>+'+PAY[diff]+' gold</h2>'}<h2>+${matchXp} XP, level ${level().n}${matchUps?' (level up! +'+matchUps*LEVEL_GOLD+' gold)':''}</h2>${matchLoot.length?'<div>Battle pass: '+matchLoot.join(', ')+'</div>':''}<button>Back to menu</button>`;ui.querySelector('button').onclick=()=>menu()}else draft(p)},1800)}
 function give(p,c){for(const[k,o]of Object.entries(c.stats)){if(!(k in p.s))continue;p.s[k]=(p.s[k]+(o.add||0))*(o.mul??1)}p.s.ammo=Math.max(1,Math.round(p.s.ammo));p.owned.push(c)}
@@ -320,7 +348,7 @@ for(const p of pl){if(p.dead)continue;const e=pl.find(q=>q!=p);let mv=0;
 p.et-=dt;p.cd-=dt;p.shot=Math.max(0,(p.shot||0)-dt);p.bcd-=dt;
 const P={bubbles:['#c6ff2e',-120],feathers:['#fff',90],void:['#8a3dff',-60],sparkle:['#ffe56b',0],rainbow:[`hsl(${t*400%360},100%,65%)`,0]}[p.particles];
 if(P&&Math.random()<dt*(Math.abs(p.vx)>60||p.shot>0?30:9))fx.push({x:p.x+R(-22,22),y:p.y+R(-20,22),vx:R(-25,25),vy:R(-25,25),g:P[1],c:P[0],r:R(2,5),life:R(.3,.8)});p.bl-=dt;p.flash-=dt;if(p.rl>0&&(p.rl-=dt)<=0)p.am=p.s.ammo;if(p.am<=0&&p.rl<=0)p.rl=p.s.reload;
-if(live){if(p.bot)mv=cheats.freeze?0:think(p,e,S,dt);else{mv=!!keys.KeyD-!!keys.KeyA;p.aim=Math.atan2(mouse.y-p.y,mouse.x-p.x);if(mouse.d)shoot(p)}
+if(live){if(p.bot)mv=training?dummy(p,e):cheats.freeze?0:think(p,e,S,dt);else{mv=!!keys.KeyD-!!keys.KeyA;p.aim=Math.atan2(mouse.y-p.y,mouse.x-p.x);if(mouse.d)shoot(p)}
 if(!p.bot){if(cheats.ammo){p.am=p.s.ammo;p.rl=0}if(cheats.rapid)p.cd=Math.min(p.cd,.06);if(cheats.jumps)p.j=0}
 if(p.pois>0){const h=Math.min(p.pois,12*dt);p.pois-=h;hurt(p,h,e);if(Math.random()<.2)burst(p.x,p.y,'#9be22d',1,60)}}
 if(p.vy>=0){const a=S.find(a=>(a.dx||a.dy)&&p.x+24>a.x-a.dx&&p.x-24<a.x-a.dx+a.w&&Math.abs(p.y+24-(a.y-a.dy))<3);if(a){p.x+=a.dx;p.y=a.y-24}}
@@ -332,10 +360,10 @@ for(const b of bul){const s=b.o.s,e=pl.find(q=>q!=b.o);b.life-=dt;b.tr.push([b.x
 if(s.homing){const sp=Math.hypot(b.vx,b.vy),a=Math.atan2(b.vy,b.vx);let da=Math.atan2(e.y-b.y,e.x-b.x)-a;da=Math.atan2(Math.sin(da),Math.cos(da));const n=a+clamp(da,-s.homing*1.5*dt,s.homing*1.5*dt);b.vx=Math.cos(n)*sp;b.vy=Math.sin(n)*sp}
 b.vy+=s.grav*dt;
 for(let k=0;k<6&&b.life>0;k++){const ox=b.x,oy=b.y;b.x+=b.vx*dt/6;b.y+=b.vy*dt/6;let hit=0;
-if(!e.dead&&Math.hypot(b.x-e.x,b.y-e.y)<26+b.r){if(e.bl>0){b.vx*=-1;b.vy*=-1;b.o=e;beep(900,.1,'sine');break}hit=1;e.vx+=b.vx*.25;e.vy+=b.vy*.15;e.pois+=s.poison;hurt(e,b.d,b.o)}
+if(!e.dead&&Math.hypot(b.x-e.x,b.y-e.y)<26+b.r){if(e.bl>0){if(training&&e==pl[0])training.blocked=1;b.vx*=-1;b.vy*=-1;b.o=e;beep(900,.1,'sine');break}hit=1;e.vx+=b.vx*.25;e.vy+=b.vy*.15;e.pois+=s.poison;hurt(e,b.d,b.o)}
 const a=S.find(a=>inside(b.x,b.y,b.r,a));if(a){if(b.b>0){b.b--;if(ox+b.r<=a.x||ox-b.r>=a.x+a.w)b.vx*=-1;else b.vy*=-1;b.x=ox;b.y=oy;burst(ox,oy,b.o.c1,5,150)}else hit=1}
 if(hit){b.life=0;burst(b.x,b.y,b.o.c1,16);shake=Math.max(shake,8);beep(120,.15,'sawtooth');if(s.explode){ring(b.x,b.y,'#ff8a2a',s.explode);burst(b.x,b.y,'#ff8a2a',30,450);shake=16;if(!e.dead&&Math.hypot(e.x-b.x,e.y-b.y)<s.explode+24)hurt(e,b.d*.6,b.o)}}}}
-bul=bul.filter(b=>b.life>0)}
+bul=bul.filter(b=>b.life>0);if(training&&state=='play')lesson(dt)}
 function rr(x,y,w,h,r,c){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
 function circ(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,Math.max(0,r),0,7);g.fill()}
 function body(p,dir){const S=p.shape,low=p.reactive&&p.hp<p.s.hp*.35,ouch=p.reactive&&p.flash>0,air=!p.gr;
@@ -440,5 +468,5 @@ const OLD={"Gold Pistol": "Neon Sidearm", "Banana Blaster": "Pulse Repeater", "B
 guns.push({name:'OG Cannon',og:true,style:'og'});
 try{for(const r of await load('battlepass'))BP[r.level]=r}catch(e){}
 for(const r of Object.values(BP))for(const c in CAT)if(r[c]){r[c]=CAT[c].l().find(k=>k.name==r[c]);if(!r[c])delete r[c]}claim();matchLoot=[];
-if(!skins.some(k=>k.og))skins.push({"name": "OG Founder", "og": true, "color": "#4a4a55", "color2": "#08080c", "shape": "og", "hat": "halo", "eyes": "#ffd93d", "particles": "sparkle", "reactive": true});menu();requestAnimationFrame(loop)})();
+if(!skins.some(k=>k.og))skins.push({"name": "OG Founder", "og": true, "color": "#4a4a55", "color2": "#08080c", "shape": "og", "hat": "halo", "eyes": "#ffd93d", "particles": "sparkle", "reactive": true});menu();requestAnimationFrame(loop);if(!rec.trained&&!rec.win&&!rec.loss)startTraining()})();
 </script>
