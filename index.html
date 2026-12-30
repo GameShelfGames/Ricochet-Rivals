@@ -89,6 +89,12 @@ kbd{display:inline-block;background:#fff;color:#120a2e;border-bottom:4px solid #
 .drop{display:flex;flex-direction:column;justify-content:space-between;min-height:8em;padding:4px 0;border-radius:8px;border:3px solid var(--r);background:linear-gradient(160deg,var(--r),#10163a 80%);animation:pop .45s cubic-bezier(.2,2,.5,1) both;font-size:.8em;overflow:hidden}.drop canvas{width:100%;height:auto}
 .drop.nova{animation:pop .6s both,glowp .5s infinite alternate}@keyframes glowp{to{box-shadow:0 0 30px 8px #ff2fd0}}@keyframes pop{from{transform:scale(0) rotate(-30deg);opacity:0}}
 #ui.core .top button,#ui .top button{padding:.25em .6em}
+.cmid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em}.cmid h2{font-size:3em}.cmid nav{display:flex;gap:14px}.fn .act.buy{background:#2effd0}.cmid .orb{width:12em;height:12em}
+#open{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%;background:radial-gradient(circle,#2a1470,#05020f 75%);font:clamp(12px,1.6vw,20px) Impact,sans-serif;text-transform:uppercase;text-align:center;cursor:pointer;overflow:hidden}
+#open.flash{background:radial-gradient(circle,var(--r),#05020f 70%)}#open h2{font-size:2.6em;margin:0}#open p{margin:.2em}#open .x{position:absolute;top:2%;right:2%}#open .orb.big{width:45%;aspect-ratio:1;height:auto}
+.reel{position:relative;width:94%;height:36%;flex:none;overflow:hidden;background:#0008;border-block:4px solid #fff5}.strip{display:flex;gap:10px;height:100%;align-items:center;width:max-content}.mark{position:absolute;left:50%;top:0;bottom:0;width:5px;margin-left:-2px;background:#ffe600;box-shadow:0 0 14px #ffe600}
+.tile{width:11em;height:90%;flex:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center;background:linear-gradient(var(--r),#10163a);border-radius:10px;border-bottom:8px solid var(--r);overflow:hidden}.tile canvas{width:100%;height:auto;margin-top:auto}.tile b{background:#000a;width:100%;padding:.2em}.tile i{font:900 4em Impact;margin:auto}
+.tile.hit{outline:5px solid #fff;outline-offset:-5px}.res{min-height:36%;display:flex;flex-direction:column;align-items:center;gap:.4em}.res em{background:var(--r);padding:.1em 1.4em;font-size:1.6em;animation:pop .5s both}.res nav{display:flex;gap:10px}
 </style>
 <div id="w"><canvas width="1280" height="720"></canvas><div id="ui"><h1>RICOCHET RIVALS</h1><div class="spin"></div><div id="ld">Loading...</div></div></div>
 <script>
@@ -217,7 +223,7 @@ const TUT=[
 ['Battle pass','<p>Winning rounds earns XP. Each level can unlock rewards. Click any slot to preview it.</p>',()=>battlepass()],
 ['Locker','<p>Equip your skins, guns and loading screens, or pick the Random tile.</p>',()=>shop('',true)],
 ['Item shop','<p>Spend the gold you earn from winning matches. </p>',()=>shop()],
-['Cores','<p>Winning a match gives you cores instead of gold. Save them up and open 1, 10 or 20 at once.</p><p>Gold and XP are most common, then loading screens, guns and skins. NOVA is the super rare jackpot.</p>',()=>cores()],
+['Cores','<p>Winning a match gives you cores instead of gold. Save them up, then open them one by one. You can also buy a core with gold.</p><p>Gold and XP are most common, then loading screens, guns and skins. NOVA is the super rare jackpot.</p>',()=>cores()],
 ['Settings','<p>Change your username, sound and effects, or replay the tutorial.</p>',()=>settings()]];
 function tutorial(i){let d=document.getElementById('tut');if(!d){d=document.createElement('div');d.id='tut';document.getElementById('w').append(d)}
 const done=()=>{d.remove();menu();if(!rec.name)askName()};if(i>=TUT.length)return done();const[title,text,go]=TUT[i];if(go)go();else menu();d.className=go?'tour':'';
@@ -262,26 +268,44 @@ if(type=='xp'){const v=amount([50,150,400,1000]);gain(v);return{type,name:v+' XP
 const pool=[];for(const c in CAT)if(type=='nova'||type==c)for(const k of CAT[c].l())if((type=='nova'?k.nova:k.crate&&!k.nova)&&!(rec[CAT[c].own]||[]).includes(k.name))pool.push([c,k]);
 if(!pool.length){const v={screen:150,gun:300,skin:600,nova:5000}[type];rec.gold+=v;return{type,name:v+' gold',note:'all '+type+'s owned'}}
 const[c,k]=pickOne(pool);(rec[CAT[c].own]??=[]).push(k.name);(rec.fresh??=[]).push(k.name);if(type=='nova')rec.gold+=2000;return{type,name:k.name,c,k,note:type=='nova'?'+2000 gold':''}}
-function cores(got){state='shop';previews=[];ui.style.display='flex';ui.style.background='';ui.className='fn core';const n=rec.cores||0;
-ui.innerHTML=`${bar('core')}<div class="chead"><div class="orb"></div><div><h2>${n} cores</h2>${[1,10,20].map(x=>`<button class="act" data-n="${x}" ${n<x?'disabled':''}>Open ${x}</button>`).join(' ')}<p>Win matches to get cores: ${Object.entries(PAY).map(([d,v])=>d+' '+v).join(', ')}</p></div></div>
-<div class="drops"></div><footer>Odds: gold 42% | XP 42% | loading screen 9% | gun 5% | skin 1.8% | NOVA 0.2%. Click a won item to see it in your locker.</footer>`;
-bindBar();const box=ui.querySelector('.drops');(got||[]).forEach((r,i)=>{const d=document.createElement('div'),s=document.createElement('small'),b=document.createElement('b');d.className='drop '+r.type;d.style.setProperty('--r',COL[r.type]);d.style.animationDelay=i*.09+'s';s.textContent=r.type=='nova'?'★ NOVA ★':r.type;b.textContent=r.name;d.append(s);if(r.k)d.append(thumb(r.c,r.k,220));d.append(b);if(r.note){const e=document.createElement('small');e.textContent=r.note;d.append(e)}if(r.k){d.style.cursor='pointer';d.onclick=()=>{tab=r.c;sel=r.name;shop('',true)}}box.append(d);
-setTimeout(()=>{if(ui.className=='fn core')beep({gold:600,xp:500,screen:750,gun:850,skin:1000,nova:1600}[r.type],r.type=='nova'?1.2:.15,'triangle',.07)},i*90)});
-ui.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const m=+b.dataset.n;if((rec.cores||0)<m)return;rec.cores-=m;const res=Array.from({length:m},rollCore);save();cores(res)})}
+const CORE_PRICE=2000;
+function cores(msg=''){document.getElementById('open')?.remove();state='shop';previews=[];ui.style.display='flex';ui.style.background='';ui.className='fn core';const n=rec.cores||0;
+ui.innerHTML=`${bar('core')}<div class="cmid"><div class="orb"></div><h2>${n} core${n==1?'':'s'}</h2><nav><button class="act" id="op" ${n?'':'disabled'}>Open</button><button class="act buy" id="buy" ${rec.gold<CORE_PRICE?'disabled':''}>Buy core: ${CORE_PRICE} gold</button></nav><p>${msg||'Win matches to earn cores.'}</p></div><footer>Odds: gold 42% | XP 42% | loading screen 9% | gun 5% | skin 1.8% | NOVA 0.2%</footer>`;
+bindBar();ui.querySelector('#op').onclick=openStage;ui.querySelector('#buy').onclick=()=>{if(rec.gold<CORE_PRICE)return;rec.gold-=CORE_PRICE;rec.cores=(rec.cores||0)+1;save();cores('Core bought.')}}
+function rarityOf(r){if(r.note&&!r.k)return['Common','#9aa4ad'];if(r.type=='gold'||r.type=='xp'){const v=parseInt(r.name),i=(r.type=='gold'?[25,75,200,600]:[50,150,400,1000]).indexOf(v);return[['Common','#9aa4ad'],['Rare','#2493e6'],['Epic','#a447e0'],['Legendary','#e8802c']][Math.max(0,i)]}
+return{screen:['Rare','#2493e6'],gun:['Epic','#a447e0'],skin:['Legendary','#e8802c'],nova:['NOVA','#ff2fd0']}[r.type]}
+function tile(r){const d=document.createElement('div'),b=document.createElement('b');d.className='tile';d.style.setProperty('--r',COL[r.type]);
+if(r.k){if(r.c=='skin'){const c=document.createElement('canvas'),main=g;c.width=220;c.height=200;g=c.getContext('2d');g.translate(110,125);g.scale(2,2);model(demo(r.k));g=main;d.append(c)}else d.append(thumb(r.c,r.k,220))}
+else{const i=document.createElement('i');i.textContent=r.type=='xp'?'XP':r.type=='nova'?'★':'G';d.append(i)}b.textContent=r.name;d.append(b);return d}
+function filler(type){if(type=='gold')return{type,name:pickOne([25,75,200,600])+' gold'};if(type=='xp')return{type,name:pickOne([50,150,400,1000])+' XP'};
+const pool=[];for(const c in CAT)for(const k of CAT[c].l())if(type=='nova'?k.nova:c==type&&k.crate&&!k.nova)pool.push({type,c,k,name:k.name});return pool.length?pickOne(pool):filler('gold')}
+function openStage(){let d=document.getElementById('open');if(!d){d=document.createElement('div');d.id='open';document.getElementById('w').append(d)}const n=rec.cores||0;d.onclick=null;
+d.innerHTML=`<button class="x">✕ Close</button><div class="orb big"></div><h2>${n?'Click to open':'No cores left'}</h2><p>${n} left</p>`;d.querySelector('.x').onclick=e=>{e.stopPropagation();cores()};if(n)d.onclick=()=>spin(d)}
+function spin(d){if(!(rec.cores>0))return;d.onclick=null;rec.cores--;const won=rollCore();save();beep(200,.8,'sawtooth',.08);
+d.innerHTML='<button class="x">✕ Close</button><div class="reel"><div class="strip"></div><i class="mark"></i></div><div class="res"></div>';d.querySelector('.x').onclick=()=>cores();
+const strip=d.querySelector('.strip'),WIN=36,types=['gold','xp','screen','gun','skin'],list=Array.from({length:WIN+5},(_,i)=>i==WIN?tile(won):tile(filler(i==7?'nova':pickOne(types))));strip.append(...list);
+const reel=d.querySelector('.reel'),end=list[WIN].offsetLeft+list[WIN].offsetWidth/2-reel.clientWidth/2,T=5200,start=performance.now();let last=-1;
+const run=now=>{if(!d.isConnected||!strip.isConnected)return;const q=Math.min(1,(now-start)/T),x=end*(1-(1-q)**4);strip.style.transform=`translateX(${-x}px)`;const at=Math.floor((x+reel.clientWidth/2)/(list[0].offsetWidth+10));if(at!=last){last=at;beep(500+q*400,.05,'square',.03)}
+if(q<1)return requestAnimationFrame(run);land(d,list[WIN],won)};requestAnimationFrame(run)}
+function land(d,el,r){const[name,col]=rarityOf(r),res=d.querySelector('.res');el.classList.add('hit');d.style.setProperty('--r',col);d.classList.add('flash');
+[523,659,784,name=='Common'?784:1047,name=='NOVA'?1568:1047].forEach((f,i)=>setTimeout(()=>d.isConnected&&beep(f,.35,'triangle',.08),i*90));
+res.innerHTML=`<em>${name}</em><h2></h2><p></p><nav>${r.k?'<button id="see">See in locker</button>':''}<button class="act" id="nx">${rec.cores?'Open next':'Done'}</button></nav>`;res.querySelector('h2').textContent=r.name;
+res.querySelector('p').textContent=r.note?r.note:r.k?{skin:'New skin',gun:'New gun',screen:'New loading screen'}[r.c]+' added to your locker':'Added to your account';
+res.querySelector('#nx').onclick=()=>{d.classList.remove('flash');rec.cores?openStage():cores()};const see=res.querySelector('#see');if(see)see.onclick=()=>{d.remove();tab=r.c;sel=r.name;shop('',true)}}
 /* data loading */
 async function list(dir){try{const s=await(await fetch(dir+'/')).text();const f=[...s.matchAll(/href="([^"?#]+\.json)"/gi)].map(m=>m[1].split('/').pop()).filter(n=>n!='index.json');if(f.length)return f}catch(e){}return(await fetch(dir+'/index.json')).json()}
 let loaded=0;
 async function load(dir){const out=await Promise.all((await list(dir)).map(async f=>{try{const r=await fetch(dir+'/'+f);if(r.ok){const j=await r.json(),el=document.getElementById('ld');if(el)el.textContent='Loading... '+(++loaded)+' files';return j}}catch(e){console.warn('Skipped '+f,e)}}));return out.filter(Boolean)}
 const bar=on=>`<header class="top">${[['menu','Lobby'],['bp','Battle pass'],['locker','Locker'],['shop','Item shop'],['core','Cores'],['set','Settings']].map(([i,n])=>`<button data-t="${i}" class="${i==on?'on':''}">${n}</button>`).join('')}<span class="coin">${rec.gold} gold</span></header>`;
 const bindBar=()=>ui.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{sel=null;({menu:()=>menu(),bp:()=>battlepass(),locker:()=>shop('',true),shop:()=>shop(),set:()=>settings(),core:()=>cores()})[b.dataset.t]()});
-function menu(msg=''){if(training)endTraining();ui.style.background='';state='menu';const ok=levels.length&&cards.length;ui.style.display='flex';ui.className='home';
+function menu(msg=''){document.getElementById('open')?.remove();if(training)endTraining();ui.style.background='';state='menu';const ok=levels.length&&cards.length;ui.style.display='flex';ui.className='home';
 const col={Easy:'#59e36a',Normal:'#33f0ff',Hard:'#ff9b3d',Nightmare:'#ff4a6a'};
 ui.innerHTML=`${bar('menu')}<h1>RICOCHET RIVALS</h1><div>${rec.name?'Welcome, '+cleanName(rec.name)+'. ':''}${ok?levels.length+' arenas, '+cards.length+' powerups':'Could not load the game files. Check that the levels and powerups folders are next to index.html, then refresh.'} ${msg}</div>
 <div class="lvl"><b>LEVEL ${level().n}</b><i><s style="width:${level().x/level().need*100}%"></s></i>${level().x} / ${level().need} XP</div>
 <div class="rec"><div><b>${rec.win}</b>match wins</div><div><b>${rec.loss}</b>losses</div><div><b>${rec.streak}</b>win streak</div><div><b>${rec.best}</b>best streak</div><div><b>${rec.rounds}</b>rounds won</div></div>
 <div class="r">${Object.keys(DIFF).map(d=>`<button data-d="${d}" class="${d==diff?'on':''}" style="--c:${col[d]}">${d}<br><small>${rec.by[d]?.win||0} W / ${rec.by[d]?.loss||0} L</small></button>`).join('')}</div>
 <div class="r">${ok?'<button id="go">FIGHT</button>':''}${rec.admin?'<button id="adm">Admin</button>':''}</div>
-<small>A/D move, W or Space jump, mouse aim and shoot, right click or Shift block, R reload, Esc menu. First to 5 wins. Version 36</small>`;
+<small>A/D move, W or Space jump, mouse aim and shoot, right click or Shift block, R reload, Esc menu. First to 5 wins. Version 37</small>`;
 ui.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{diff=b.dataset.d;menu(msg)});
 bindBar();if(rec.admin)ui.querySelector('#adm').onclick=()=>{back='menu';panel()};if(ok)ui.querySelector('#go').onclick=()=>{shuffle();matchXp=matchUps=0;setTimeout(()=>pl[0]&&(pl[0].gun=myGun()));matchLoot=[];pl=[wear(fighter(rec.name||'You','#2fe6ff','#1668c9',0),skins.find(k=>k.name==rec.skin&&(!k.og||rec.og))),fighter(diff+' bot','#ff5c7a','#8e1b55',1)];startLoad()}}
 const ok3=c=>CSS.supports('color',c);
