@@ -253,7 +253,7 @@ ui.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;if
 $('#tr').onclick=()=>startTraining();
 $('#rs').onclick=()=>{if(!arm)return settings('This erases gold, skins, levels, wins and your username. It cannot be undone.',true);try{localStorage.removeItem('rivals-record')}catch(e){}location.reload()};
 if(arm)$('#no').onclick=()=>settings()}
-const ODDS=[['gold',33.5],['xp',33.5],['screen',17],['gun',10],['skin',5],['nova',1]],COL={gold:'#ffc400',xp:'#33b5ff',screen:'#2ec27e',gun:'#ff8a2a',skin:'#b45cff',nova:'#ff2fd0'};
+const ODDS=[['gold',42],['xp',42],['screen',9],['gun',5],['skin',1.8],['nova',.2]],COL={gold:'#ffc400',xp:'#33b5ff',screen:'#2ec27e',gun:'#ff8a2a',skin:'#b45cff',nova:'#ff2fd0'};
 const pickOne=a=>a[Math.random()*a.length|0];
 function amount(v){const r=Math.random();return v[r<.5?0:r<.8?1:r<.95?2:3]}
 function rollCore(){let r=Math.random()*100,type='gold';for(const[t,w]of ODDS){if((r-=w)<0){type=t;break}}
@@ -261,11 +261,11 @@ if(type=='gold'){const v=amount([25,75,200,600]);rec.gold+=v;return{type,name:v+
 if(type=='xp'){const v=amount([50,150,400,1000]);gain(v);return{type,name:v+' XP'}}
 const pool=[];for(const c in CAT)if(type=='nova'||type==c)for(const k of CAT[c].l())if((type=='nova'?k.nova:k.crate&&!k.nova)&&!(rec[CAT[c].own]||[]).includes(k.name))pool.push([c,k]);
 if(!pool.length){const v={screen:150,gun:300,skin:600,nova:5000}[type];rec.gold+=v;return{type,name:v+' gold',note:'all '+type+'s owned'}}
-const[c,k]=pickOne(pool);(rec[CAT[c].own]??=[]).push(k.name);if(type=='nova')rec.gold+=2000;return{type,name:k.name,c,k,note:type=='nova'?'+2000 gold':''}}
+const[c,k]=pickOne(pool);(rec[CAT[c].own]??=[]).push(k.name);(rec.fresh??=[]).push(k.name);if(type=='nova')rec.gold+=2000;return{type,name:k.name,c,k,note:type=='nova'?'+2000 gold':''}}
 function cores(got){state='shop';previews=[];ui.style.display='flex';ui.style.background='';ui.className='fn core';const n=rec.cores||0;
 ui.innerHTML=`${bar('core')}<div class="chead"><div class="orb"></div><div><h2>${n} cores</h2>${[1,10,20].map(x=>`<button class="act" data-n="${x}" ${n<x?'disabled':''}>Open ${x}</button>`).join(' ')}<p>Win matches to get cores: ${Object.entries(PAY).map(([d,v])=>d+' '+v).join(', ')}</p></div></div>
-<div class="drops"></div><footer>Odds: gold 33.5% | XP 33.5% | loading screen 17% | gun 10% | skin 5% | NOVA 1%</footer>`;
-bindBar();const box=ui.querySelector('.drops');(got||[]).forEach((r,i)=>{const d=document.createElement('div'),s=document.createElement('small'),b=document.createElement('b');d.className='drop '+r.type;d.style.setProperty('--r',COL[r.type]);d.style.animationDelay=i*.09+'s';s.textContent=r.type=='nova'?'★ NOVA ★':r.type;b.textContent=r.name;d.append(s);if(r.k)d.append(thumb(r.c,r.k,220));d.append(b);if(r.note){const e=document.createElement('small');e.textContent=r.note;d.append(e)}box.append(d);
+<div class="drops"></div><footer>Odds: gold 42% | XP 42% | loading screen 9% | gun 5% | skin 1.8% | NOVA 0.2%. Click a won item to see it in your locker.</footer>`;
+bindBar();const box=ui.querySelector('.drops');(got||[]).forEach((r,i)=>{const d=document.createElement('div'),s=document.createElement('small'),b=document.createElement('b');d.className='drop '+r.type;d.style.setProperty('--r',COL[r.type]);d.style.animationDelay=i*.09+'s';s.textContent=r.type=='nova'?'★ NOVA ★':r.type;b.textContent=r.name;d.append(s);if(r.k)d.append(thumb(r.c,r.k,220));d.append(b);if(r.note){const e=document.createElement('small');e.textContent=r.note;d.append(e)}if(r.k){d.style.cursor='pointer';d.onclick=()=>{tab=r.c;sel=r.name;shop('',true)}}box.append(d);
 setTimeout(()=>{if(ui.className=='fn core')beep({gold:600,xp:500,screen:750,gun:850,skin:1000,nova:1600}[r.type],r.type=='nova'?1.2:.15,'triangle',.07)},i*90)});
 ui.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const m=+b.dataset.n;if((rec.cores||0)<m)return;rec.cores-=m;const res=Array.from({length:m},rollCore);save();cores(res)})}
 /* data loading */
@@ -281,7 +281,7 @@ ui.innerHTML=`${bar('menu')}<h1>RICOCHET RIVALS</h1><div>${rec.name?'Welcome, '+
 <div class="rec"><div><b>${rec.win}</b>match wins</div><div><b>${rec.loss}</b>losses</div><div><b>${rec.streak}</b>win streak</div><div><b>${rec.best}</b>best streak</div><div><b>${rec.rounds}</b>rounds won</div></div>
 <div class="r">${Object.keys(DIFF).map(d=>`<button data-d="${d}" class="${d==diff?'on':''}" style="--c:${col[d]}">${d}<br><small>${rec.by[d]?.win||0} W / ${rec.by[d]?.loss||0} L</small></button>`).join('')}</div>
 <div class="r">${ok?'<button id="go">FIGHT</button>':''}${rec.admin?'<button id="adm">Admin</button>':''}</div>
-<small>A/D move, W or Space jump, mouse aim and shoot, right click or Shift block, R reload, Esc menu. First to 5 wins. Version 35</small>`;
+<small>A/D move, W or Space jump, mouse aim and shoot, right click or Shift block, R reload, Esc menu. First to 5 wins. Version 36</small>`;
 ui.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{diff=b.dataset.d;menu(msg)});
 bindBar();if(rec.admin)ui.querySelector('#adm').onclick=()=>{back='menu';panel()};if(ok)ui.querySelector('#go').onclick=()=>{shuffle();matchXp=matchUps=0;setTimeout(()=>pl[0]&&(pl[0].gun=myGun()));matchLoot=[];pl=[wear(fighter(rec.name||'You','#2fe6ff','#1668c9',0),skins.find(k=>k.name==rec.skin&&(!k.og||rec.og))),fighter(diff+' bot','#ff5c7a','#8e1b55',1)];startLoad()}}
 const ok3=c=>CSS.supports('color',c);
@@ -345,16 +345,16 @@ if(k.rnd){const x=cv2.getContext('2d');x.font=`italic 900 ${cv2.height*.75}px Im
 if(c=='skin')previews.push([cv2,demo(k.def?null:k)]);else if(c=='gun'&&live){const p=demo(skins.find(x=>x.name==rec.skin));p.gun=k.def?null:k;previews.push([cv2,p])}else if(c=='screen'&&live)previews.push([cv2,{scr:k}]);
 else{const main=g;g=cv2.getContext('2d');if(c=='screen'){g.scale(w/1280,w/1280);drawScreen(k,1)}else{g.scale(w/220,w/220);g.translate(20,64);g.scale(3.3,3.3);drawGun({gun:k.def?null:k,s:BASE,c1:'#2fe6ff',c2:'#1668c9'})}g=main}return cv2}
 function shop(msg='',own=false,arm=false){state='shop';previews=[];ui.style.background='';ui.style.display='flex';ui.className='fn';const c=tab,C=CAT[c];rec.rand??={};rec[C.own]??=[];
-const list=all(c).filter(k=>own?has(c,k):k.price>0).sort((a,b)=>(a.price||0)-(b.price||0));if(own)list.unshift({name:'Random',def:1,rnd:1});const eq=k=>k.rnd?!!rec.rand[c]:!rec.rand[c]&&(rec[C.eq]||'')==idOf(k),cur=list.find(k=>idOf(k)===sel)||list.find(eq)||list[0],name=k=>k.name+(k.og?' '+rec.og+'/10':'');
+const list=all(c).filter(k=>own?has(c,k):k.price>0).sort((a,b)=>(a.price||0)-(b.price||0));const nw=k=>(rec.fresh||[]).indexOf(k.name);if(own)list.sort((a,b)=>nw(b)-nw(a));if(own)list.unshift({name:'Random',def:1,rnd:1});const eq=k=>k.rnd?!!rec.rand[c]:!rec.rand[c]&&(rec[C.eq]||'')==idOf(k),cur=list.find(k=>idOf(k)===sel)||list.find(eq)||list[0],name=k=>k.name+(k.og?' '+rec.og+'/10':'');
 ui.innerHTML=`${bar(own?'locker':'shop')}
 <nav class="cats">${Object.entries(CAT).map(([id,x])=>`<button data-c="${id}" class="${id==c?'on':''}">${x.n}</button>`).join('')}</nav><main><section></section><div class="grid"></div></main><footer>${msg||(own?list.length-1+' owned':'Open cores to earn gold')}</footer>`;
 const $=q=>ui.querySelector(q);bindBar();
 ui.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{tab=b.dataset.c;sel=null;shop('',own)});
 if(!cur){$('section').textContent='Nothing here yet.';return}
-list.forEach(k=>{const b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('small');b.className='item'+(k==cur?' on':'');b.style.setProperty('--r',rarity(k)[1]);n.textContent=name(k);s.textContent=eq(k)?'EQUIPPED':has(c,k)?'OWNED':k.price+' gold';b.append(thumb(c,k,220),n,s);b.onclick=()=>{sel=idOf(k);shop('',own)};$('.grid').append(b)});
+list.forEach(k=>{const b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('small');b.className='item'+(k==cur?' on':'');b.style.setProperty('--r',rarity(k)[1]);n.textContent=name(k);s.textContent=eq(k)?'EQUIPPED':own&&nw(k)>=0?'NEW':has(c,k)?'OWNED':k.price+' gold';b.append(thumb(c,k,220),n,s);b.onclick=()=>{sel=idOf(k);shop('',own)};$('.grid').append(b)});
 const left=$('section'),[r,col]=rarity(cur),h=document.createElement('h2'),tg=document.createElement('div'),act=document.createElement('button');left.style.setProperty('--r',col);h.textContent=name(cur);tg.textContent=cur.rnd?'A new one every match':r;act.className='act';
 act.textContent=eq(cur)?'Equipped':has(c,cur)?'Equip':rec.gold<cur.price?'Need '+(cur.price-rec.gold)+' more gold':arm?'Confirm purchase':'Buy for '+cur.price;act.disabled=eq(cur)||!has(c,cur)&&rec.gold<cur.price;
-act.onclick=()=>{sel=idOf(cur);if(!has(c,cur)){if(!arm)return shop('Click again to confirm.',own,true);rec.gold-=cur.price;rec[C.own].push(cur.name)}if(cur.rnd)rec.rand[c]=true;else{rec[C.eq]=idOf(cur);rec.rand[c]=false}save();shop('',own)};
+act.onclick=()=>{sel=idOf(cur);rec.fresh=(rec.fresh||[]).filter(n=>n!=cur.name);if(!has(c,cur)){if(!arm)return shop('Click again to confirm.',own,true);rec.gold-=cur.price;rec[C.own].push(cur.name)}if(cur.rnd)rec.rand[c]=true;else{rec[C.eq]=idOf(cur);rec.rand[c]=false}save();shop('',own)};
 left.append(thumb(c,cur,660,true),h,tg,act)}
 let previews=[];
 let show;
